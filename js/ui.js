@@ -38,6 +38,7 @@ var App = (function () {
     if (r.name === 'dashboard') return Pages.dashboard;
     if (r.name === 'admin') return Pages.admin;
     if (r.name === 'audit') return Pages.audit;
+    if (r.name === 'search') return Pages.search;
     return null;
   }
 
@@ -176,9 +177,9 @@ var App = (function () {
   function homeButtons(role) {
     var map = {
       admin: [['#/dashboard', 'home.dashboard', 'dashboard'], ['#/mos', 'home.orders', 'mos'], ['#/mos/new', 'home.load', 'load'], ['#/returns', 'home.returns', 'returns'], ['#/moves', 'home.moves', 'moves'], ['#/audit', 'home.audit', 'audit'], ['#/admin', 'home.adminBtn', 'admin'], ['test-labels/', 'home.labels', 'labels']],
-      supervisor: [['#/dashboard', 'home.dashboard', 'dashboard'], ['#/mos', 'home.orders', 'mos'], ['#/mos/new', 'home.load', 'load'], ['#/returns', 'home.returns', 'returns'], ['#/moves', 'home.moves', 'moves'], ['#/audit', 'home.audit', 'audit'], ['test-labels/', 'home.labels', 'labels']],
+      supervisor: [['#/dashboard', 'home.dashboard', 'dashboard'], ['#/search', 'home.search', 'search'], ['#/mos', 'home.orders', 'mos'], ['#/mos/new', 'home.load', 'load'], ['#/returns', 'home.returns', 'returns'], ['#/moves', 'home.moves', 'moves'], ['#/audit', 'home.audit', 'audit'], ['test-labels/', 'home.labels', 'labels']],
       operator: [['#/mos', 'home.mykit', 'mos'], ['#/moves/new', 'home.restock', 'moveNew'], ['#/returns/new', 'home.excess', 'returnNew'], ['test-labels/', 'home.labels', 'labels']],
-      checker: [['#/queue/1', 'home.cp1', 'queue'], ['test-labels/', 'home.labels', 'labels']],
+      checker: [['#/queue/1', 'home.cp1', 'queue'], ['#/search', 'home.search', 'search'], ['test-labels/', 'home.labels', 'labels']],
       mpchecker: [['#/queue/2', 'home.cp2', 'queue'], ['test-labels/', 'home.labels', 'labels']],
       sap: [['#/moves', 'home.moves', 'moves'], ['#/mos', 'home.orders', 'mos']]
     };

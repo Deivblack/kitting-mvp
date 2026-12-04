@@ -57,7 +57,28 @@
     "restock": "Restock / move",
     "excess": "Return extra parts",
     "cp1": "Checkpoint 1",
-    "cp2": "Checkpoint 2"
+    "cp2": "Checkpoint 2",
+    "search": "Find a part"
+  },
+  "search": {
+    "title": "Find a part",
+    "hint": "Type a part number or a lot.",
+    "placeholder": "PN or lot",
+    "go": "Search",
+    "empty": "No scans match.",
+    "pn": "PN",
+    "lot": "Lot",
+    "qty": "Qty",
+    "kit": "Kit",
+    "step": "Step",
+    "who": "Who",
+    "when": "When",
+    "steps": {
+      "pick": "Pick",
+      "cp1": "Checkpoint 1",
+      "cp2": "Checkpoint 2",
+      "override": "Correction"
+    }
   },
   "error": {
     "BAD_LOGIN": "Email or password is not right.",

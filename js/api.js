@@ -381,6 +381,9 @@ var Api = (function () {
     listAudit: function () {
       return run('listAudit', {}, function (state, user) { return Engine.listAudit(state, user); });
     },
+    searchScans: function (query) {
+      return run('searchScans', { query: query || '' }, function (state, user) { return Engine.searchScans(state, user, query || ''); });
+    },
     resetDemo: function (word) {
       return run('resetDemo', { confirm: word, seed: SEED }, function (state, user) { return Engine.resetDemo(state, user, SEED, word); });
     }

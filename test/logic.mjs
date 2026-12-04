@@ -239,5 +239,23 @@ function user(state, role) { return state.users.find((u) => u.role === role); }
   check('top error parts', dash.top_parts.some((row) => row.key === '6060B0000199' && row.count >= 1));
 }
 
+{
+  const state = fresh();
+  const op = user(state, 'operator');
+  const rack = state.mos.find((m) => m.kit_type === 'Rack');
+  Engine.scanPick(state, op, { moId: rack.id, pn: '9N22E0000501', lot: 'LOTDEMO77', qty: 1 });
+  const sup = user(state, 'supervisor');
+  const foundPn = Engine.searchScans(state, sup, '9n22e0000501');
+  check('supervisor search by pn', foundPn.scans.some((row) => row.pn === '9N22E0000501' && row.lot === 'LOTDEMO77' && row.qty === '1' && row.step === 'pick' && row.kit.indexOf(rack.pick_list_no) !== -1 && row.who === 'Demo Operator'));
+  const foundLot = Engine.searchScans(state, user(state, 'checker'), 'lotdemo77');
+  check('checker search by lot', foundLot.scans.some((row) => row.lot === 'LOTDEMO77' && row.step === 'pick'));
+  ['operator', 'sap', 'mpchecker', 'admin'].forEach((role) => {
+    let denied = false;
+    try { Engine.searchScans(state, user(state, role), '9N22E0000501'); }
+    catch (e) { denied = e.code === 'FORBIDDEN'; }
+    check(role + ' cannot search parts', denied);
+  });
+}
+
 console.log(failed ? failed + ' failed' : 'ALL OK');
 process.exit(failed ? 1 : 0);

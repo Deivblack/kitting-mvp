@@ -1298,6 +1298,38 @@ var Engine = (function () {
     return { audit: rows.slice(0, 200).map(clone) };
   }
 
+  function searchScans(state, user, query) {
+    need(user, ['supervisor', 'checker']);
+    var q = normPn(query);
+    if (!q) return { scans: [] };
+    var mos = {};
+    var names = {};
+    state.mos.forEach(function (mo) { mos[mo.id] = mo; });
+    state.users.forEach(function (person) { names[normEmail(person.email)] = person.name || person.email; });
+    var rows = state.scans.filter(function (scan) {
+      var pn = normPn(scan.pn);
+      var lot = normPn(scan.lot);
+      return pn.indexOf(q) !== -1 || (lot && lot.indexOf(q) !== -1);
+    });
+    rows.sort(function (a, b) { return String(a.created_at) < String(b.created_at) ? 1 : -1; });
+    return {
+      scans: rows.slice(0, 50).map(function (scan) {
+        var mo = mos[scan.mo_id] || {};
+        var kit = mo.pick_list_no || '';
+        var moNo = mo.mo_no || '';
+        return {
+          pn: scan.pn || '',
+          lot: scan.lot || '',
+          qty: scan.qty == null ? '' : String(scan.qty),
+          kit: kit && moNo ? kit + ' · ' + moNo : (kit || moNo || scan.mo_id || ''),
+          step: scan.stage || '',
+          who: names[normEmail(scan.user_email)] || scan.user_email || '',
+          when: scan.created_at || ''
+        };
+      })
+    };
+  }
+
   function recordLogin(state, email, ok, role) {
     audit(state, { email: email || '' }, ok ? 'login' : 'login_failed', 'users', email || '', null, { email: email || '', role: role || '' });
   }
@@ -1467,6 +1499,7 @@ var Engine = (function () {
     markAllSap: markAllSap,
     dashboard: dashboard,
     listAudit: listAudit,
+    searchScans: searchScans,
     resetDemo: resetDemo
   };
 })();

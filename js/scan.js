@@ -111,21 +111,47 @@ var Scanner = (function () {
     if (text === last && now - lastAt < 1200) return;
     last = text;
     lastAt = now;
-    var token = applyToken;
-    var go = function () {
+    if (overlayOpen()) {
+      delivering = true;
+      session += 1;
+      applyToken += 1;
+      var el = overlayEl();
+      if (el) el.hidden = true;
+      var typed = document.getElementById('scan-type');
+      if (typed) typed.value = '';
+      /* Hide first. Do not wait for the camera to stop — that hang was dropping the code. */
+      stopReader();
       delivering = false;
-      if (token !== applyToken) return;
-      if (onCode) onCode(text);
-    };
-    if (!overlayOpen()) { go(); return; }
-    delivering = true;
-    /* Stop the camera after this callback returns. Stopping inside it can hang the reader. */
-    setTimeout(function () { closeOverlay(true).then(go, go); }, 0);
+    }
+    if (onCode) onCode(text);
   }
 
   function attach(handler) {
     onCode = handler;
     installAction();
+    var input = document.getElementById('wedge');
+    if (!input) return;
+    if (input.getAttribute('data-scan-bound') !== '1') {
+      input.setAttribute('data-scan-bound', '1');
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        var value = input.value;
+        input.value = '';
+        emit(value);
+      });
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'primary scan-use';
+      btn.textContent = I18n.t('scan.useCode');
+      btn.addEventListener('click', function () {
+        var value = input.value;
+        input.value = '';
+        emit(value);
+      });
+      input.insertAdjacentElement('afterend', btn);
+    }
+    if (!overlayOpen()) input.focus();
   }
 
   function clampCamera() {

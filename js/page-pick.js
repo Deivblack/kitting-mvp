@@ -94,7 +94,9 @@
       '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
       (App.getNotice() ? '<div class="card"><p>' + App.esc(App.getNotice()) + '</p></div>' : '') +
       nextCard + phaseCard +
-      Scanner.launchHtml() +
+      '<div class="scanbar"><label for="wedge">' + App.esc(I18n.t('scan.label')) + '</label>' +
+      '<input id="wedge" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="' + App.esc(I18n.t('scan.placeholder')) + '">' +
+      '<button type="button" data-act="camera">' + App.esc(I18n.t('scan.camera')) + '</button></div>' +
       build +
       '<button type="button" data-act="demo-fill">' + App.esc(I18n.t('pick.demoFill')) + '</button>' +
       '<form class="card stack" data-form="override"><h2>' + App.esc(I18n.t('pick.fixTitle')) + '</h2><p class="muted">' + App.esc(I18n.t('pick.fixHelp')) + '</p>' +

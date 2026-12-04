@@ -46,7 +46,8 @@
     "restock": "Resurtir / mover",
     "excess": "Devolver sobrante",
     "cp1": "Checkpoint 1",
-    "cp2": "Checkpoint 2"
+    "cp2": "Checkpoint 2",
+    "search": "Buscar una parte"
   },
   "role": {
     "admin": "Admin",
@@ -55,6 +56,26 @@
     "checker": "Checker",
     "mpchecker": "Checker de MP",
     "sap": "Clerk de SAP"
+  },
+  "search": {
+    "title": "Buscar una parte",
+    "hint": "Escribe un número de parte o un lote.",
+    "placeholder": "Parte o lote",
+    "go": "Buscar",
+    "empty": "Ningún escaneo coincide.",
+    "pn": "Parte",
+    "lot": "Lote",
+    "qty": "Cantidad",
+    "kit": "Kit",
+    "step": "Paso",
+    "who": "Quién",
+    "when": "Cuándo",
+    "steps": {
+      "pick": "Surtido",
+      "cp1": "Checkpoint 1",
+      "cp2": "Checkpoint 2",
+      "override": "Corrección"
+    }
   },
   "error": {
     "BAD_LOGIN": "El correo o la contraseña no son correctos.",

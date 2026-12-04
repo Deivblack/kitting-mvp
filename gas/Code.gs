@@ -87,6 +87,7 @@ function dispatch_(action, state, user, body) {
   if (action === 'markAllSap') return Engine.markAllSap(state, user);
   if (action === 'dashboard') return Engine.dashboard(state, user);
   if (action === 'listAudit') return Engine.listAudit(state, user);
+  if (action === 'searchScans') return Engine.searchScans(state, user, body.query);
   if (action === 'resetDemo') return Engine.resetDemo(state, user, body.seed, body.confirm);
   var err = new Error('Unknown action');
   err.code = 'BAD_INPUT';
