@@ -80,16 +80,15 @@ var Scanner = (function () {
     el.hidden = true;
     el.innerHTML =
       '<div class="scan-popup">' +
-      '<div class="scan-sheet">' +
       '<button type="button" class="warn scan-close" data-scan="close"></button>' +
+      '<div id="scan-cam"></div>' +
       '<form class="scan-type" action="#">' +
       '<label for="scan-type" data-scan="label"></label>' +
       '<p class="tiny" data-scan="hint"></p>' +
       '<input id="scan-type" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">' +
       '<button type="submit" class="primary" data-scan="use"></button>' +
       '</form>' +
-      '<p class="tiny scan-cammsg" data-scan="msg"></p></div>' +
-      '<div id="scan-cam"></div></div>';
+      '<p class="tiny scan-cammsg" data-scan="msg"></p></div>';
     document.body.appendChild(el);
     el.querySelector('form').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -124,6 +123,7 @@ var Scanner = (function () {
       applyToken += 1;
       var el = overlayEl();
       if (el) el.hidden = true;
+      document.body.classList.remove('scan-open');
       var typed = document.getElementById('scan-type');
       if (typed) typed.value = '';
       /* Hide first. Do not wait for the camera to stop — that hang was dropping the code. */
@@ -200,6 +200,7 @@ var Scanner = (function () {
     if (!keepApply) applyToken += 1;
     var el = overlayEl();
     if (el) el.hidden = true;
+    document.body.classList.remove('scan-open');
     var msg = el ? el.querySelector('[data-scan="msg"]') : null;
     if (msg) msg.textContent = '';
     var input = el ? el.querySelector('#scan-type') : null;
@@ -214,6 +215,7 @@ var Scanner = (function () {
     var mine = session + 1;
     session = mine;
     el.hidden = false;
+    document.body.classList.add('scan-open');
     var input = document.getElementById('scan-type');
     if (input) input.value = '';
     var msg = el.querySelector('[data-scan="msg"]');
