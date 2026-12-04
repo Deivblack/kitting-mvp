@@ -24,6 +24,7 @@
       '<form class="card stack" data-form="open-kit"><label for="kit-code">' + App.esc(I18n.t('cp.kit')) + '</label>' +
       '<input id="kit-code" name="code" type="text" autocomplete="off" autocapitalize="characters" placeholder="' + App.esc(I18n.t('cp.kitHint')) + '">' +
       '<button class="primary" type="submit">' + App.esc(I18n.t('cp.open')) + '</button></form>' +
+      Scanner.launchHtml() +
       (App.getNotice() ? '<div class="card warnbox"><p>' + App.esc(App.getNotice()) + '</p></div>' : '') +
       '<div class="stack">' + cards + '</div>';
   };
@@ -80,9 +81,7 @@
       '<div class="count"><b>' + summary.extra + '</b>' + App.esc(I18n.t('cp.extra')) + '</div>' +
       '<div class="count"><b>' + summary.ok_lines + '</b>' + App.esc(I18n.t('cp.ok')) + '</div></div>' +
       phase +
-      '<div class="scanbar"><label for="wedge">' + App.esc(I18n.t('scan.label')) + '</label>' +
-      '<input id="wedge" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + App.esc(I18n.t('scan.placeholder')) + '">' +
-      '<button type="button" data-act="camera">' + App.esc(I18n.t('scan.camera')) + '</button><div id="cam"></div><p id="cammsg" class="tiny"></p></div>' +
+      Scanner.launchHtml() +
       '<button type="button" class="good" data-act="cp-ok">' + App.esc(I18n.t('cp.markOk')) + '</button>' +
       '<button type="button" data-act="print-kit">' + App.esc(I18n.t('cp.print')) + '</button>' +
       '<div class="card stack"><h2>' + App.esc(I18n.t('cp.holdTitle')) + '</h2>' +

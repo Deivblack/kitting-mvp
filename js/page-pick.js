@@ -94,10 +94,7 @@
       '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
       (App.getNotice() ? '<div class="card"><p>' + App.esc(App.getNotice()) + '</p></div>' : '') +
       nextCard + phaseCard +
-      '<div class="scanbar"><label for="wedge">' + App.esc(I18n.t('scan.label')) + '</label>' +
-      '<input id="wedge" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="' + App.esc(I18n.t('scan.placeholder')) + '">' +
-      '<button type="button" data-act="camera">' + App.esc(I18n.t('scan.camera')) + '</button>' +
-      '<div id="cam"></div><p id="cammsg" class="tiny"></p></div>' +
+      Scanner.launchHtml() +
       build +
       '<button type="button" data-act="demo-fill">' + App.esc(I18n.t('pick.demoFill')) + '</button>' +
       '<form class="card stack" data-form="override"><h2>' + App.esc(I18n.t('pick.fixTitle')) + '</h2><p class="muted">' + App.esc(I18n.t('pick.fixHelp')) + '</p>' +
@@ -217,7 +214,6 @@
   Actions.key = function (btn) { flow.typed = (flow.typed + btn.getAttribute('data-key')).replace(/^0+(\d)/, '$1').slice(0, 5); App.render(); };
   Actions['key-clear'] = function () { flow.typed = ''; App.render(); };
   Actions['key-add'] = function () { if (!flow.typed) return; addQty(Number(flow.typed)); };
-  Actions.camera = function () { Sound.unlock(); Scanner.startCamera(); };
   Actions['demo-fill'] = async function () {
     var res = await Api.demoFill(flow.moId);
     if (!res.ok) { App.setNotice(App.errText(res)); App.render(); return; }

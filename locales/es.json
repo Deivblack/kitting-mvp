@@ -132,6 +132,7 @@
     "typeHint": "Escribe los números aquí y pulsa Enter. El escáner de teclado lo hace solo.",
     "useCode": "Usar este código",
     "close": "Cerrar y volver",
+    "open": "Escanear o escribir el código",
     "camera": "Usar la cámara",
     "noLib": "No cargó la librería de la cámara. Escribe el código.",
     "camDenied": "La cámara no está disponible. Escribe el código."

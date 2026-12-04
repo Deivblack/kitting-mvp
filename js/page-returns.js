@@ -47,8 +47,7 @@
       '<label for="return-pn">' + App.esc(I18n.t('ret.pn')) + '</label><input id="return-pn" name="pn" type="text" autocomplete="off" autocapitalize="characters">' +
       '<label>' + App.esc(I18n.t('ret.qty')) + '</label><input name="qty" type="text" inputmode="numeric">' +
       '<label>' + App.esc(I18n.t('ret.details')) + '</label><textarea name="details"></textarea></div>' +
-      '<div class="scanbar"><label for="wedge">' + App.esc(I18n.t('scan.label')) + '</label>' +
-      '<input id="wedge" type="text" autocomplete="off" autocapitalize="characters" placeholder="' + App.esc(I18n.t('scan.placeholder')) + '"></div>' +
+      Scanner.launchHtml() +
       '<h2>' + App.esc(I18n.t('ret.excess')) + '</h2>' + reasons('excess', ['extra', 'wrong_kit', 'canceled', 'other']) +
       '<h2>' + App.esc(I18n.t('ret.damaged')) + '</h2><p class="muted">' + App.esc(I18n.t('ret.damagedHelp')) + '</p>' +
       reasons('damaged', ['broken', 'defective', 'dirty', 'other']) +

@@ -82,8 +82,7 @@
       '<label>' + App.esc(I18n.t('mov.comments')) + '</label><input name="comments" type="text">' +
       '<button type="button" data-act="move-save" data-phys="yes">' + App.esc(I18n.t('mov.saveChecked')) + '</button>' +
       '<button type="button" class="primary" data-act="move-save" data-phys="no">' + App.esc(I18n.t('mov.save')) + '</button></form>' +
-      '<div class="scanbar"><label for="wedge">' + App.esc(I18n.t('scan.label')) + '</label>' +
-      '<input id="wedge" type="text" autocomplete="off" autocapitalize="characters" placeholder="' + App.esc(I18n.t('scan.placeholder')) + '"></div>';
+      Scanner.launchHtml();
   };
 
   var prev = Pages.afterRender;

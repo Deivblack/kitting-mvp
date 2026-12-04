@@ -135,6 +135,7 @@
     "typeHint": "Type the numbers here and press Enter. A keyboard scanner does that for you.",
     "useCode": "Use this code",
     "close": "Close and go back",
+    "open": "Scan or type a code",
     "camera": "Use the camera",
     "noLib": "The camera library did not load. Type the code instead.",
     "camDenied": "The camera is not available. Type the code instead."

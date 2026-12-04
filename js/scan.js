@@ -1,4 +1,4 @@
-/* Camera overlay (Code 128) plus a box you can type into. Enter submits, same as a wedge scanner. */
+/* One scanner for every screen: camera, a type box, and Close. A wedge scanner types into the box and presses Enter. */
 var Scanner = (function () {
   var onCode = null;
   var reader = null;
@@ -6,6 +6,7 @@ var Scanner = (function () {
   var lastAt = 0;
   var session = 0;
   var delivering = false;
+  var applyToken = 0;
 
   function classify(raw) {
     var text = Engine.normPn(raw);
@@ -17,6 +18,17 @@ var Scanner = (function () {
     return { type: 'pn', value: text };
   }
 
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function launchHtml() {
+    return '<div class="scanbar"><button type="button" class="primary" data-act="camera">' +
+      esc(I18n.t('scan.open')) + '</button></div>';
+  }
+
   function overlayEl() {
     return document.getElementById('scan-overlay');
   }
@@ -24,6 +36,14 @@ var Scanner = (function () {
   function overlayOpen() {
     var el = overlayEl();
     return !!(el && !el.hidden);
+  }
+
+  function installAction() {
+    if (!window.Actions) return;
+    Actions.camera = function () {
+      if (window.Sound) Sound.unlock();
+      startCamera();
+    };
   }
 
   function paintOverlay() {
@@ -36,6 +56,21 @@ var Scanner = (function () {
     if (input) input.placeholder = I18n.t('scan.typeLabel');
   }
 
+  function userClose(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+    closeOverlay(false);
+    function swallow(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.removeEventListener('click', swallow, true);
+    }
+    document.addEventListener('click', swallow, true);
+    setTimeout(function () { document.removeEventListener('click', swallow, true); }, 400);
+  }
+
   function ensureOverlay() {
     var el = overlayEl();
     if (el) return el;
@@ -44,6 +79,7 @@ var Scanner = (function () {
     el.className = 'scan-overlay';
     el.hidden = true;
     el.innerHTML =
+      '<div class="scan-sheet">' +
       '<button type="button" class="warn scan-close" data-scan="close"></button>' +
       '<form class="scan-type" action="#">' +
       '<label for="scan-type" data-scan="label"></label>' +
@@ -51,8 +87,8 @@ var Scanner = (function () {
       '<input id="scan-type" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">' +
       '<button type="submit" class="primary" data-scan="use"></button>' +
       '</form>' +
-      '<div id="scan-cam"></div>' +
-      '<p class="tiny scan-cammsg" data-scan="msg"></p>';
+      '<p class="tiny scan-cammsg" data-scan="msg"></p></div>' +
+      '<div id="scan-cam"></div>';
     document.body.appendChild(el);
     el.querySelector('form').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -62,16 +98,10 @@ var Scanner = (function () {
       if (input) input.value = '';
       emit(value);
     });
-    el.querySelector('[data-scan="close"]').addEventListener('click', function () {
-      closeOverlay();
-    });
+    var closeBtn = el.querySelector('[data-scan="close"]');
+    closeBtn.addEventListener('click', userClose);
+    closeBtn.addEventListener('touchend', userClose);
     return el;
-  }
-
-  function submitInput(input) {
-    var value = input.value;
-    input.value = '';
-    emit(value);
   }
 
   function emit(raw) {
@@ -81,35 +111,47 @@ var Scanner = (function () {
     if (text === last && now - lastAt < 1200) return;
     last = text;
     lastAt = now;
+    var token = applyToken;
     var go = function () {
       delivering = false;
+      if (token !== applyToken) return;
       if (onCode) onCode(text);
     };
     if (!overlayOpen()) { go(); return; }
     delivering = true;
     /* Stop the camera after this callback returns. Stopping inside it can hang the reader. */
-    setTimeout(function () { closeOverlay().then(go, go); }, 0);
+    setTimeout(function () { closeOverlay(true).then(go, go); }, 0);
   }
 
   function attach(handler) {
     onCode = handler;
-    var input = document.getElementById('wedge');
-    if (!input) return;
-    if (input.getAttribute('data-scan-bound') !== '1') {
-      input.setAttribute('data-scan-bound', '1');
-      input.addEventListener('keydown', function (ev) {
-        if (ev.key !== 'Enter') return;
-        ev.preventDefault();
-        submitInput(input);
-      });
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'primary scan-use';
-      btn.textContent = I18n.t('scan.useCode');
-      btn.addEventListener('click', function () { submitInput(input); });
-      input.insertAdjacentElement('afterend', btn);
+    installAction();
+  }
+
+  function clampCamera() {
+    var cam = document.getElementById('scan-cam');
+    if (!cam) return;
+    var nodes = cam.querySelectorAll('video, canvas, #qr-shaded-region');
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      node.style.setProperty('position', 'absolute', 'important');
+      node.style.setProperty('top', '0', 'important');
+      node.style.setProperty('left', '0', 'important');
+      node.style.setProperty('width', '100%', 'important');
+      node.style.setProperty('height', '100%', 'important');
+      node.style.setProperty('max-width', '100%', 'important');
+      node.style.setProperty('max-height', '100%', 'important');
+      node.style.setProperty('pointer-events', 'none', 'important');
+      if (node.tagName === 'VIDEO') {
+        node.setAttribute('playsinline', 'true');
+        node.setAttribute('webkit-playsinline', 'true');
+        node.muted = true;
+      }
+      if (node.id === 'qr-shaded-region') {
+        node.style.setProperty('border', '0', 'important');
+        node.style.setProperty('background', 'transparent', 'important');
+      }
     }
-    if (!overlayOpen()) input.focus();
   }
 
   async function stopReader() {
@@ -120,23 +162,27 @@ var Scanner = (function () {
     try { current.clear(); } catch (e) {}
   }
 
-  function closeOverlay() {
+  function closeOverlay(keepApply) {
     session += 1;
+    if (!keepApply) applyToken += 1;
     var el = overlayEl();
     if (el) el.hidden = true;
     var msg = el ? el.querySelector('[data-scan="msg"]') : null;
     if (msg) msg.textContent = '';
+    var input = el ? el.querySelector('#scan-type') : null;
+    if (input) input.value = '';
     return stopReader();
   }
 
   async function startCamera() {
+    installAction();
     var el = ensureOverlay();
     paintOverlay();
     var mine = session + 1;
     session = mine;
     el.hidden = false;
     var input = document.getElementById('scan-type');
-    if (input) { input.value = ''; try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); } }
+    if (input) input.value = '';
     var msg = el.querySelector('[data-scan="msg"]');
     if (msg) msg.textContent = '';
     await stopReader();
@@ -151,10 +197,9 @@ var Scanner = (function () {
       var config = {
         fps: 8,
         qrbox: function (w, h) {
-          return {
-            width: Math.max(160, Math.floor(w * 0.86)),
-            height: Math.max(70, Math.min(120, Math.floor(h * 0.4)))
-          };
+          var width = Math.max(120, Math.min(w - 16, Math.floor(w * 0.86)));
+          var height = Math.max(60, Math.min(110, h - 16, Math.floor(h * 0.45)));
+          return { width: width, height: height };
         }
       };
       if (formats) config.formatsToSupport = formats;
@@ -162,14 +207,20 @@ var Scanner = (function () {
         if (mine !== session) return;
         emit(text);
       }, function () {});
+      clampCamera();
       if (mine !== session) await stopReader();
     } catch (e) {
       if (mine !== session) return;
       if (msg) msg.textContent = I18n.t('scan.camDenied');
       reader = null;
-      if (input) { try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); } }
     }
   }
 
-  return { attach: attach, startCamera: startCamera, stop: closeOverlay, classify: classify };
+  return {
+    attach: attach,
+    startCamera: startCamera,
+    stop: function () { return closeOverlay(false); },
+    classify: classify,
+    launchHtml: launchHtml
+  };
 })();
