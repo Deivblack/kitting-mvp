@@ -1,0 +1,3 @@
+id,pick_list_no,mo_no,mo_alt,fg_pn,model_rack,kit_type,build_date,build_qty,status,hold_reason,hold_checkpoint,assigned_to,created_by,created_at,picking_started_at,built_at,checked_at,mp_verified_at,delivered_at,updated_at
+mo_rack_demo,PULK6DEMO0001,MO:100099990001,F-DEMORACK1,5R90FG0009001,"900-101, RACK DEMO",Rack,2026-12-03,4,created,,,operator@demo,supervisor@demo,2026-12-03T14:00:00.000Z,,,,,,2026-12-03T14:00:00.000Z
+mo_server_demo,PULK6DEMO0002,MO:100099990002,F-DEMOSERV1,5S80FG0008001,"900-202, SERVER DEMO",Server,2026-12-04,8,created,,,,supervisor@demo,2026-12-03T14:00:00.000Z,,,,,,2026-12-03T14:00:00.000Z

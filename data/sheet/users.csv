@@ -1,0 +1,7 @@
+email,name,role,password_hash,language,active
+admin@demo,Demo Admin,admin,02a8dd9cfb08be669839642d5e4cd0576f1f910fd3ec88e2247ad460046ca826,en,yes
+supervisor@demo,Demo Supervisor,supervisor,831deb546551fd2c741924037a7dea5770c80f6370aef7ae76db7bb3e751e9af,en,yes
+operator@demo,Demo Operator,operator,a3b52c6b84fb5e297c0f6e4a8a9a79d5ab8f1a3a884a83b8332b334821224215,en,yes
+checker@demo,Demo Checker,checker,3ded528db8f46c5dea5d864e10c175da72921be937e9f033727b36bd3c4e011f,en,yes
+mpchecker@demo,Demo MP Checker,mpchecker,6c019748d6ddf2714aad86f5f5f1f929cf62390829f03c941c109bfa05e4f17b,en,yes
+sap@demo,Demo SAP Clerk,sap,6b6c8c2c0ef34e36fa253dac14eaa819846338593332266687da7dc5030c3963,en,yes

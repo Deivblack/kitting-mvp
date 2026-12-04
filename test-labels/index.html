@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Etiquetas de prueba — Kitting demo</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 1rem; color: #1b1914; }
+    h1 { font-size: 1.6rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.8rem; }
+    .label { border: 2px solid #1b1914; border-radius: 12px; padding: 0.6rem; break-inside: avoid; }
+    .bad { background: #fde8e6; }
+    .ok { background: #e7f6ee; }
+    .qty { background: #fff3d6; }
+    button, a { font: inherit; font-weight: 700; }
+    @media print { button, .noprint { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <p class="noprint"><a href="../">Volver a la demo</a></p>
+  <h1>Etiquetas de prueba (datos ficticios)</h1>
+  <p>Code 128. En la app, primero se escanea la parte y después la cantidad. Si la cámara no lee, escribe el código en el cuadro y pulsa Enter. Eso es lo mismo que hará un escáner USB o Bluetooth.</p>
+  <p class="noprint"><button type="button" onclick="window.print()">Imprimir</button></p>
+  <div id="grid" class="grid"></div>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script>
+    var labels = [
+      { code: '6060B0000199', title: 'NO está en la orden', note: 'Parecida a 6060B0000101. Debe bloquearse.', cls: 'bad' },
+      { code: '6060B0000101', title: 'Sí está — rack', note: 'Comparte el bin 1A-2 con otras dos partes.', cls: 'ok' },
+      { code: '6060B0000102', title: 'Sí está — rack', note: 'Misma ubicación 1A-2. Se parece a la anterior.', cls: 'ok' },
+      { code: '6060B0000103', title: 'Sí está — rack', note: 'También en 1A-2.', cls: 'ok' },
+      { code: 'QTY-4', title: 'Cantidad 4', note: 'Escanéala después de la parte. Suma 4.', cls: 'qty' },
+      { code: 'QTY-8', title: 'Cantidad 8', note: 'Suma 8 a la línea.', cls: 'qty' },
+      { code: 'QTY-2', title: 'Cantidad 2', note: 'Suma 2 a la línea.', cls: 'qty' },
+      { code: 'LOT-DEMO-A1', title: 'Lote', note: 'Se guarda el lote. No suma cantidad.', cls: '' },
+      { code: '6Y70B0000301', title: 'Servidor', note: 'Este PN está repetido en dos líneas.', cls: 'ok' },
+      { code: '9N22E0000601', title: 'Servidor RFID', note: 'Comparte la ubicación RFID.', cls: 'ok' }
+    ];
+    var grid = document.getElementById('grid');
+    labels.forEach(function (item, i) {
+      var card = document.createElement('article');
+      card.className = 'label ' + item.cls;
+      card.innerHTML = '<strong>' + item.title + '</strong><p>' + item.note + '</p><svg id="bc' + i + '"></svg><p><b>' + item.code + '</b></p>';
+      grid.appendChild(card);
+      try {
+        JsBarcode('#bc' + i, item.code, { format: 'CODE128', width: 1.8, height: 70, displayValue: false, margin: 8 });
+      } catch (e) {
+        card.insertAdjacentHTML('beforeend', '<p>No se pudo dibujar el código. Usa el texto.</p>');
+      }
+    });
+  </script>
+</body>
+</html>

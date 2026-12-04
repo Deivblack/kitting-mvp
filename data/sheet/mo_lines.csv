@@ -1,0 +1,68 @@
+id,mo_id,line_no,component_pn,hp_pn,description,pn_grp,qty_per,total_qty,bin_no,warehouse,qty_picked,qty_cp1,qty_cp2
+ln_mo_rack_demo_01,mo_rack_demo,1,6060B0000101,HP-DEMO-2101,DEMO bracket left,BUILD,2,8,1A-2,H71,0,0,0
+ln_mo_rack_demo_02,mo_rack_demo,2,6060B0000102,HP-DEMO-2102,DEMO bracket right,BUILD,2,8,1A-2,H71,0,0,0
+ln_mo_rack_demo_03,mo_rack_demo,3,6060B0000103,,DEMO bracket shim,BUILD,4,16,1A-2,H71,0,0,0
+ln_mo_rack_demo_04,mo_rack_demo,4,6Y70B0000201,HP-DEMO-2201,DEMO rail kit,BUILD,1,4,2A-19,H71,0,0,0
+ln_mo_rack_demo_05,mo_rack_demo,5,6Y70B0000202,,DEMO rail screw,,8,32,2A-19,H71,0,0,0
+ln_mo_rack_demo_06,mo_rack_demo,6,6Y70B0000203,,DEMO cable arm,,1,4,2A-4,H71,0,0,0
+ln_mo_rack_demo_07,mo_rack_demo,7,7K80C0000301,,DEMO fan 80mm,BUILD,2,8,3B-1,H71,0,0,0
+ln_mo_rack_demo_08,mo_rack_demo,8,7K80C0000302,,DEMO fan guard,,2,8,3B-2,H71,0,0,0
+ln_mo_rack_demo_09,mo_rack_demo,9,7K80C0000303,HP-DEMO-2303,DEMO power lead,BUILD,1,4,3B-6,H71,0,0,0
+ln_mo_rack_demo_10,mo_rack_demo,10,8M11D0000401,,DEMO bezel front,BUILD,1,4,3C-1,H71,0,0,0
+ln_mo_rack_demo_11,mo_rack_demo,11,8M11D0000402,,DEMO bezel badge,,1,4,3C-2,H71,0,0,0
+ln_mo_rack_demo_12,mo_rack_demo,12,8M11D0000403,,DEMO handle left,BUILD,1,4,4A-1,H71,0,0,0
+ln_mo_rack_demo_13,mo_rack_demo,13,8M11D0000404,,DEMO handle right,BUILD,1,4,4A-2,H71,0,0,0
+ln_mo_rack_demo_14,mo_rack_demo,14,9N22E0000501,HP-DEMO-2501,DEMO led board,HV,1,4,4A-8,H71,0,0,0
+ln_mo_rack_demo_15,mo_rack_demo,15,9N22E0000502,,DEMO sensor cable,HV,1,4,4A-9,H71,0,0,0
+ln_mo_rack_demo_16,mo_rack_demo,16,9N22E0000503,,DEMO mgmt blank,,1,4,4B-1,H71,0,0,0
+ln_mo_rack_demo_17,mo_rack_demo,17,1P33F0000601,,DEMO screw pack A,BUILD,1,4,4B-3,H71,0,0,0
+ln_mo_rack_demo_18,mo_rack_demo,18,1P33F0000602,,DEMO screw pack B,,1,4,4B-4,H71,0,0,0
+ln_mo_rack_demo_19,mo_rack_demo,19,1P33F0000603,,DEMO cage nut,BUILD,4,16,4C-7,H71,0,0,0
+ln_mo_rack_demo_20,mo_rack_demo,20,1P33F0000604,,DEMO washer kit,,2,8,4C-7,H71,0,0,0
+ln_mo_rack_demo_21,mo_rack_demo,21,2Q44G0000701,,DEMO air blank 1U,BUILD,2,8,5A-1,H71,0,0,0
+ln_mo_rack_demo_22,mo_rack_demo,22,2Q44G0000702,,DEMO air blank 2U,BUILD,1,4,5A-2,H71,0,0,0
+ln_mo_rack_demo_23,mo_rack_demo,23,2Q44G0000703,,DEMO cable tie bag,,1,4,5A-6,H71,0,0,0
+ln_mo_rack_demo_24,mo_rack_demo,24,3R55H0000801,,DEMO label kit,BUILD,1,4,5B-1,H71,0,0,0
+ln_mo_rack_demo_25,mo_rack_demo,25,3R55H0000802,,DEMO doc pack,,1,4,5B-2,H71,0,0,0
+ln_mo_rack_demo_26,mo_rack_demo,26,3R55H0000803,HP-DEMO-2803,DEMO serial tag,BUILD,1,4,5B-3,H71,0,0,0
+ln_mo_rack_demo_27,mo_rack_demo,27,4S66J0000901,,DEMO pdu cord,BUILD,2,8,6A-1,H71,0,0,0
+ln_mo_rack_demo_28,mo_rack_demo,28,4S66J0000902,,DEMO ground wire,HV,1,4,6A-4,H71,0,0,0
+ln_mo_rack_demo_29,mo_rack_demo,29,4S66J0000903,,DEMO clip set,,1,4,6A-8,H71,0,0,0
+ln_mo_rack_demo_30,mo_rack_demo,30,5T77K0001001,HP-DEMO-3001,DEMO riser card,BUILD,1,4,6B-2,H71,0,0,0
+ln_mo_rack_demo_31,mo_rack_demo,31,5T77K0001002,,DEMO riser screw,,4,16,6B-3,H71,0,0,0
+ln_mo_rack_demo_32,mo_rack_demo,32,5T77K0001003,,DEMO nic blank,BUILD,1,4,7A-1,H71,0,0,0
+ln_mo_rack_demo_33,mo_rack_demo,33,6U88L0001101,,DEMO hdd carrier,BUILD,4,16,7A-5,H71,0,0,0
+ln_mo_rack_demo_34,mo_rack_demo,34,6U88L0001102,,DEMO hdd screw,,8,32,7A-6,H71,0,0,0
+ln_mo_rack_demo_35,mo_rack_demo,35,6U88L0001103,HP-DEMO-3303,DEMO backplane cable,BUILD,1,4,7B-1,H71,0,0,0
+ln_mo_rack_demo_36,mo_rack_demo,36,7V99M0001201,,DEMO dimm blank,BUILD,8,32,8A-1,H71,0,0,0
+ln_mo_rack_demo_37,mo_rack_demo,37,7V99M0001202,,DEMO cpu blank,BUILD,2,8,8A-2,H71,0,0,0
+ln_mo_rack_demo_38,mo_rack_demo,38,7V99M0001203,,DEMO heatsink,BUILD,2,8,8A-6,H72,0,0,0
+ln_mo_rack_demo_39,mo_rack_demo,39,8W10N0001301,,DEMO chassis cover,BUILD,1,4,8B-1,H71,0,0,0
+ln_mo_rack_demo_40,mo_rack_demo,40,8W10N0001302,,DEMO cover screw,,6,24,8B-2,H71,0,0,0
+ln_mo_rack_demo_41,mo_rack_demo,41,8W10N0001303,,DEMO intrusion switch,HV,1,4,9A-1,H71,0,0,0
+ln_mo_rack_demo_42,mo_rack_demo,42,9X21P0001401,,DEMO shipping foam,,2,7,9A-4,H71,0,0,0
+ln_mo_rack_demo_43,mo_rack_demo,43,9X21P0001402,,DEMO rack nut spare,BUILD,1,4,104,H71,0,0,0
+ln_mo_rack_demo_44,mo_rack_demo,44,9X21P0001403,,DEMO filler shortage,BUILD,1,4,SHORTAGE,H71,0,0,0
+ln_mo_rack_demo_45,mo_rack_demo,45,9X21P0001404,,DEMO rail lookalike,,1,4,2A-19,H71,0,0,0
+ln_mo_server_demo_01,mo_server_demo,1,6Y70B0000301,HP-DEMO-4101,DEMO server rail,BUILD,1,8,AREA01,H71,0,0,0
+ln_mo_server_demo_02,mo_server_demo,2,6Y70B0000301,,DEMO server rail extra line,BUILD,1,8,AREA02,H71,0,0,0
+ln_mo_server_demo_03,mo_server_demo,3,6Y70B0000302,,DEMO cable mgmt,,1,8,AREA03,H71,0,0,0
+ln_mo_server_demo_04,mo_server_demo,4,7K80C0000401,,DEMO fan module,BUILD,2,16,AREA15,H71,0,0,0
+ln_mo_server_demo_05,mo_server_demo,5,7K80C0000402,,DEMO fan blank,,1,8,AREA16,H71,0,0,0
+ln_mo_server_demo_06,mo_server_demo,6,8M11D0000501,HP-DEMO-4501,DEMO pdb cable,HV,1,8,HVAREA11,H71,0,0,0
+ln_mo_server_demo_07,mo_server_demo,7,8M11D0000502,,DEMO hv board,HV,1,8,HVAREA12,H71,0,0,0
+ln_mo_server_demo_08,mo_server_demo,8,8M11D0000503,,DEMO hv shield,HV,1,8,HVCAGE-02,H71,0,0,0
+ln_mo_server_demo_09,mo_server_demo,9,9N22E0000601,,DEMO rfid tag,BUILD,1,8,RFID,H71,0,0,0
+ln_mo_server_demo_10,mo_server_demo,10,9N22E0000602,,DEMO asset label,,1,8,RFID,H71,0,0,0
+ln_mo_server_demo_11,mo_server_demo,11,1P33F0000701,,DEMO dimm filler,BUILD,4,32,AREA21,H71,0,0,0
+ln_mo_server_demo_12,mo_server_demo,12,1P33F0000702,,DEMO cpu demo,BUILD,2,16,AREA22,H71,0,0,0
+ln_mo_server_demo_13,mo_server_demo,13,2Q44G0000801,,DEMO heatsink server,BUILD,2,16,AREA23,H71,0,0,0
+ln_mo_server_demo_14,mo_server_demo,14,2Q44G0000802,,DEMO thermal pad,,2,16,AREA24,H71,0,0,0
+ln_mo_server_demo_15,mo_server_demo,15,3R55H0000901,HP-DEMO-4901,DEMO backplane,BUILD,1,8,AREA30,H71,0,0,0
+ln_mo_server_demo_16,mo_server_demo,16,3R55H0000902,,DEMO sas cable,BUILD,2,16,AREA31,H71,0,0,0
+ln_mo_server_demo_17,mo_server_demo,17,4S66J0001001,,DEMO nic card,BUILD,1,8,AREA40,H71,0,0,0
+ln_mo_server_demo_18,mo_server_demo,18,4S66J0001002,,DEMO nic screw,,2,16,AREA40,H71,0,0,0
+ln_mo_server_demo_19,mo_server_demo,19,5T77K0001101,,DEMO power supply,BUILD,2,16,HVAREA20,H71,0,0,0
+ln_mo_server_demo_20,mo_server_demo,20,5T77K0001102,,DEMO psu blank,,1,8,SHORTAGE,H71,0,0,0
+ln_mo_server_demo_21,mo_server_demo,21,6U88L0001201,,DEMO server bezel,BUILD,1,8,SHORTAGE,H71,0,0,0
+ln_mo_server_demo_22,mo_server_demo,22,6U88L0001202,,DEMO server chassis,BUILD,1,8,88,H71,0,0,0

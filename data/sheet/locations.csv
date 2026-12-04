@@ -1,0 +1,10 @@
+id,code,name,kind,active
+loc_stock,STOCK,Warehouse stock,warehouse,yes
+loc_ka,KITTING-A,Kitting area A,kitting,yes
+loc_kb,KITTING-B,Kitting area B,kitting,yes
+loc_kh,KITTING-HV,Kitting HV area,kitting,yes
+loc_build,KIT-BUILD,Kit build,kitting,yes
+loc_cp1,CHECKPOINT-1,Checkpoint 1 kitting check,checkpoint,yes
+loc_cp2,CHECKPOINT-2,Checkpoint 2 material production,checkpoint,yes
+loc_dmg,DAMAGED-CAGE,Damaged cage,damaged_cage,yes
+loc_p1,PRODUCTION-P1,Production phase 1,production,yes
