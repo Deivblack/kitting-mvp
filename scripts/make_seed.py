@@ -189,6 +189,7 @@ def main():
         ),
     ]
     mo_lines = lines_for("mo_rack_demo", RACK, 4, mismatch_index=42) + lines_for("mo_server_demo", SERVER, 8)
+    scan_rules = build_scan_rules(mo_lines)
     locations = [
         {"id": i, "code": code, "name": name, "kind": kind, "active": "yes"}
         for i, code, name, kind in LOCATIONS
@@ -203,6 +204,7 @@ def main():
         "returns": [],
         "audit_log": [],
         "locations": locations,
+        "scan_rules": scan_rules,
     }
     write_seed_js(data)
     write_sheet_csv(data)
@@ -245,7 +247,47 @@ SHEET_COLUMNS = {
     "returns": ["id", "mo_id", "type", "pn", "part_description", "qty", "reason", "details", "status", "location_to", "requested_by", "approved_by", "decided_at", "decision_note", "created_at"],
     "audit_log": ["id", "user_email", "action", "entity", "entity_id", "before_json", "after_json", "created_at"],
     "locations": ["id", "code", "name", "kind", "active"],
+    "scan_rules": ["PN", "rule", "reason", "updated_by", "updated_at"],
 }
+
+
+def build_scan_rules(lines):
+    by_bin = {}
+    by_pn = {}
+    for ln in lines:
+        pn = ln["component_pn"]
+        by_pn[pn] = ln
+        bin_no = ln["bin_no"]
+        if bin_no and bin_no != "SHORTAGE":
+            by_bin.setdefault(bin_no, set()).add(pn)
+    shared = set()
+    for pns in by_bin.values():
+        if len(pns) > 1:
+            shared.update(pns)
+    rules = []
+    seen = set()
+
+    def add(pn, rule, reason):
+        if pn in seen:
+            return
+        seen.add(pn)
+        rules.append({
+            "PN": pn,
+            "rule": rule,
+            "reason": reason,
+            "updated_by": "supervisor@demo",
+            "updated_at": "2026-12-03T14:00:00.000Z",
+        })
+
+    for pn, ln in by_pn.items():
+        if pn in shared:
+            add(pn, "REQUIRED_LINE", "Shared bin. Scan the part once. These parts look alike.")
+        elif ln["pn_grp"] == "HV":
+            add(pn, "REQUIRED_PACKAGE", "HV part. Scan the part and the quantity on each package.")
+        elif "screw" in ln["description"].lower():
+            add(pn, "CONFIRM_ONLY", "Cheap screws. Tap Picked. Do not scan every piece.")
+    rules.sort(key=lambda row: row["PN"])
+    return rules
 
 
 def write_sheet_csv(data):

@@ -99,6 +99,16 @@ No es una de las siete tablas de movimiento, pero el administrador tiene que pod
 
 Lugares del flujo: bin de almacén → zona de kitting (sub-áreas) → armado del kit → checkpoint 1 (revisión de kitting) → checkpoint 2 (Material Production) → fase 1 de producción. La jaula de dañados es aparte.
 
+### scan_rules — cómo se escanea cada parte
+
+Una fila por número de parte. Columnas, con estos nombres: `PN`, `rule`, `reason`, `updated_by`, `updated_at`.
+
+La regla usa el nombre en inglés: `REQUIRED_PACKAGE`, `REQUIRED_LINE` o `CONFIRM_ONLY`. Solo el supervisor y el admin la cambian. El cambio queda en la bitácora.
+
+Si no hay fila, HV se escanea por paquete y el resto una vez por línea. Una ubicación con varias partes siempre queda en `REQUIRED_LINE`.
+
+En `scans`, la nota guarda la ubicación y el paso (`bin:` y `step:`) cuando hay un error: parte incorrecta, cantidad corregida o diferencia en el checkpoint.
+
 ## Qué no es esto
 
 No es SAP. No es la base definitiva. Es un puente para que gerencia e IT vean el flujo en un teléfono, con datos de mentira.

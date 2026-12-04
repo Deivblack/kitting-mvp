@@ -1251,6 +1251,176 @@ var SEED = (function () {
       "kind": "production",
       "active": "yes"
     }
+  ],
+  "scan_rules": [
+    {
+      "PN": "1P33F0000601",
+      "rule": "CONFIRM_ONLY",
+      "reason": "Cheap screws. Tap Picked. Do not scan every piece.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "1P33F0000602",
+      "rule": "CONFIRM_ONLY",
+      "reason": "Cheap screws. Tap Picked. Do not scan every piece.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "1P33F0000603",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "1P33F0000604",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "4S66J0000902",
+      "rule": "REQUIRED_PACKAGE",
+      "reason": "HV part. Scan the part and the quantity on each package.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "4S66J0001001",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "4S66J0001002",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "5T77K0001002",
+      "rule": "CONFIRM_ONLY",
+      "reason": "Cheap screws. Tap Picked. Do not scan every piece.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "6060B0000101",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "6060B0000102",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "6060B0000103",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "6U88L0001102",
+      "rule": "CONFIRM_ONLY",
+      "reason": "Cheap screws. Tap Picked. Do not scan every piece.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "6Y70B0000201",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "6Y70B0000202",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "8M11D0000501",
+      "rule": "REQUIRED_PACKAGE",
+      "reason": "HV part. Scan the part and the quantity on each package.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "8M11D0000502",
+      "rule": "REQUIRED_PACKAGE",
+      "reason": "HV part. Scan the part and the quantity on each package.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "8M11D0000503",
+      "rule": "REQUIRED_PACKAGE",
+      "reason": "HV part. Scan the part and the quantity on each package.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "8W10N0001302",
+      "rule": "CONFIRM_ONLY",
+      "reason": "Cheap screws. Tap Picked. Do not scan every piece.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "8W10N0001303",
+      "rule": "REQUIRED_PACKAGE",
+      "reason": "HV part. Scan the part and the quantity on each package.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "9N22E0000501",
+      "rule": "REQUIRED_PACKAGE",
+      "reason": "HV part. Scan the part and the quantity on each package.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "9N22E0000502",
+      "rule": "REQUIRED_PACKAGE",
+      "reason": "HV part. Scan the part and the quantity on each package.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "9N22E0000601",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "9N22E0000602",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    },
+    {
+      "PN": "9X21P0001404",
+      "rule": "REQUIRED_LINE",
+      "reason": "Shared bin. Scan the part once. These parts look alike.",
+      "updated_by": "supervisor@demo",
+      "updated_at": "2026-12-03T14:00:00.000Z"
+    }
   ]
 };
   data.mos.forEach(function (mo, index) {

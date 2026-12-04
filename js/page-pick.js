@@ -1,9 +1,15 @@
 /* Pick and build. Scan the part, then scan the quantity. */
 (function () {
-  var flow = { moId: '', phase: 'pn', pn: '', lot: '', look: [], typed: '', askAck: false };
+  var flow = { moId: '', phase: 'pn', pn: '', lot: '', look: [], typed: '', askAck: false, rule: '', suggested: 0, lineId: '' };
 
   function reset(moId) {
-    flow = { moId: moId, phase: 'pn', pn: '', lot: '', look: [], typed: '', askAck: false };
+    flow = { moId: moId, phase: 'pn', pn: '', lot: '', look: [], typed: '', askAck: false, rule: '', suggested: 0, lineId: '' };
+  }
+
+  function ruleBadge(rule) {
+    if (!rule) return '';
+    var cls = rule === 'REQUIRED_PACKAGE' ? 'red' : rule === 'CONFIRM_ONLY' ? 'green' : 'blue';
+    return ' <span class="badge ' + cls + '">' + App.esc(rule) + '</span>';
   }
 
   function hideBlocker() {
@@ -43,8 +49,14 @@
         App.esc(I18n.t('pick.lookBody', { pn: flow.pn, others: flow.look.join(', ') })) + '</p>' +
         '<button type="button" class="warn" data-act="confirm-look">' + App.esc(I18n.t('pick.lookYes')) + '</button>' +
         '<button type="button" data-act="cancel-scan">' + App.esc(I18n.t('pick.cancel')) + '</button></div>';
+    } else if (flow.phase === 'confirm_only') {
+      phaseCard = '<div class="card okbox"><h2>' + App.esc(I18n.t('pick.picked')) + '</h2><p class="mono">' + App.esc(flow.pn) +
+        '</p><p>' + App.esc(I18n.t('pick.confirmOnly')) + '</p>' +
+        '<button type="button" class="good" data-act="picked" data-id="' + App.esc(flow.lineId) + '">' + App.esc(I18n.t('pick.picked')) + '</button>' +
+        '<button type="button" data-act="cancel-scan">' + App.esc(I18n.t('pick.cancel')) + '</button></div>';
     } else if (flow.phase === 'qty') {
-      phaseCard = '<div class="card okbox"><h2>' + App.esc(I18n.t('pick.nowQty')) + '</h2><p class="mono">' + App.esc(flow.pn) +
+      var qtyTitle = flow.rule === 'REQUIRED_LINE' ? I18n.t('pick.lineQty') : I18n.t('pick.nowQty');
+      phaseCard = '<div class="card okbox"><h2>' + App.esc(qtyTitle) + '</h2><p class="mono">' + App.esc(flow.pn) +
         '</p><p>' + App.esc(flow.typed || '0') + '</p>' +
         '<div class="keys">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, 'OK'].map(function (n) {
           var act = n === 'C' ? 'key-clear' : n === 'OK' ? 'key-add' : 'key';
@@ -54,15 +66,20 @@
     }
     var nextCard = next ? '<div class="card"><p class="muted">' + App.esc(I18n.t('pick.next')) + '</p><div class="bin">' +
       App.esc(next.bin_no) + '</div><div class="mono">' + App.esc(next.component_pn) + '</div><p>' + App.esc(next.description) +
-      '</p><p>' + App.esc(next.qty_picked + ' / ' + next.total_qty) + '</p>' + App.flagBadges(next.flags) + '</div>' : 
+      '</p><p>' + App.esc(next.qty_picked + ' / ' + next.total_qty) + '</p>' + App.flagBadges(next.flags) + ruleBadge(next.scan_rule) +
+        (next.scan_rule === 'CONFIRM_ONLY' ? '<button type="button" class="good" data-act="picked" data-id="' + App.esc(next.id) + '">' + App.esc(I18n.t('pick.picked')) + '</button>' : '') +
+        '</div>' : 
       '<div class="card okbox"><p>' + App.esc(I18n.t('pick.binsDone')) + '</p></div>';
     var rows = res.lines.map(function (line) {
       var have = Number(line.qty_picked);
       var need = Number(line.total_qty);
       var cls = line.flags && line.flags.indexOf('shortage') !== -1 ? 'badbox' : have > need ? 'badbox' : have >= need ? 'okbox' : '';
+      var tap = line.scan_rule === 'CONFIRM_ONLY' && have < need
+        ? '<button type="button" class="good" data-act="picked" data-id="' + App.esc(line.id) + '">' + App.esc(I18n.t('pick.picked')) + '</button>'
+        : '';
       return '<div class="line ' + cls + '"><div class="bin">' + App.esc(line.bin_no || '—') + '</div><div><div class="mono">' +
         App.esc(line.component_pn) + '</div><div>' + App.esc(have + ' / ' + need) + ' · ' + App.esc(line.description) + '</div>' +
-        App.flagBadges(line.flags) + '</div></div>';
+        App.flagBadges(line.flags) + ruleBadge(line.scan_rule) + tap + '</div></div>';
     }).join('');
     var build = '';
     if (res.progress.done >= res.progress.need && ['created', 'picking'].indexOf(mo.status) !== -1) {
@@ -126,9 +143,16 @@
         return;
       }
       flow.pn = kind.value;
+      flow.lineId = res.line ? res.line.id : '';
+      flow.rule = res.rule || '';
+      flow.suggested = res.suggested_qty || 0;
       flow.look = res.lookalikes || [];
-      flow.phase = flow.look.length ? 'confirm' : 'qty';
-      flow.typed = '';
+      if (flow.look.length) flow.phase = 'confirm';
+      else if (res.result === 'confirm_only') flow.phase = 'confirm_only';
+      else {
+        flow.phase = 'qty';
+        flow.typed = flow.rule === 'REQUIRED_LINE' ? String(flow.suggested || '') : '';
+      }
       App.setNotice('');
       if (flow.phase === 'confirm') Sound.warn(); else Sound.ok();
       App.render();
@@ -169,8 +193,27 @@
     var input = document.getElementById('wedge');
     if (input) input.focus();
   };
-  Actions['confirm-look'] = function () { flow.phase = 'qty'; flow.typed = ''; App.setNotice(''); Sound.ok(); App.render(); };
-  Actions['cancel-scan'] = function () { flow.phase = 'pn'; flow.pn = ''; flow.look = []; flow.typed = ''; App.setNotice(''); App.render(); };
+  Actions['confirm-look'] = function () {
+    flow.phase = flow.rule === 'CONFIRM_ONLY' ? 'confirm_only' : 'qty';
+    flow.typed = flow.rule === 'REQUIRED_LINE' ? String(flow.suggested || '') : '';
+    App.setNotice('');
+    Sound.ok();
+    App.render();
+  };
+  Actions['cancel-scan'] = function () { flow.phase = 'pn'; flow.pn = ''; flow.look = []; flow.typed = ''; flow.lineId = ''; App.setNotice(''); App.render(); };
+  Actions.picked = async function (btn) {
+    var res = await Api.confirmLine({ moId: flow.moId, lineId: btn.getAttribute('data-id') || flow.lineId });
+    if (res.error === 'SESSION') { Api.logout(); location.hash = '#/login'; return; }
+    if (!res.ok) { App.setNotice(App.errText(res)); Sound.warn(); App.render(); return; }
+    flow.phase = 'pn';
+    flow.pn = '';
+    flow.look = [];
+    flow.typed = '';
+    flow.lineId = '';
+    App.setNotice(I18n.t('pick.pickedDone'));
+    Sound.ok();
+    App.render();
+  };
   Actions.key = function (btn) { flow.typed = (flow.typed + btn.getAttribute('data-key')).replace(/^0+(\d)/, '$1').slice(0, 5); App.render(); };
   Actions['key-clear'] = function () { flow.typed = ''; App.render(); };
   Actions['key-add'] = function () { if (!flow.typed) return; addQty(Number(flow.typed)); };

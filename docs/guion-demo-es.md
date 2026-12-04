@@ -40,21 +40,25 @@ Si no hay cámara, escribe el código en el cuadro de escaneo y pulsa Enter. Un 
 4. Escanea `6060B0000101`.
    - Sale el aviso ámbar: en ese bin hay otras partes parecidas.
    - Confirma “Tengo la parte correcta”.
-   - Escanea `QTY-4` o marca la cantidad en los botones.
-5. Pulsa **Atajo de demo: marcar el resto como escaneado**.
-   - Di en voz alta: en el piso cada caja se escanea. El atajo es solo para esta presentación.
+   - La cantidad de la línea ya está escrita. Pulsa OK. No se escanea tornillo por tornillo.
+5. Busca los tornillos `8W10N0001302` (tapa). La regla dice `CONFIRM_ONLY`.
+   - Pulsa **Ya lo tomé**. Un toque. No hay escaneo.
+6. Pulsa **Atajo de demo: marcar el resto como listo**.
+   - Di en voz alta: en el piso cada línea es un escaneo o un toque, no cada pieza. El atajo es solo para esta presentación.
    - La línea `SHORTAGE` queda abierta.
-6. **Marcar el kit como armado** y confirma que el faltante sigue visible.
+7. **Marcar el kit como armado** y confirma que el faltante sigue visible.
 
 ## 3:00 — Checker pone pausa y el supervisor suelta
 
 1. Salir. Entra como `checker@demo`.
-2. **Checkpoint 1** → abre el kit.
-3. Muestra las líneas en falta. No hace falta re-escanear las 45: la pantalla ya las marca.
-4. **Poner en pausa** → **Falta una parte**.
-5. Salir. Entra otra vez como `supervisor@demo`.
-6. Abre la orden. **Soltar la pausa**.
-7. **Entregar a producción**.
+2. **Checkpoint 1**. Escribe o escanea `PULK6DEMO0001` y abre el kit.
+3. La lista marca **Volver a escanear** solo en HV, en ubicaciones compartidas y en 2 o 3 líneas más. El resto dice que no entra en esta revisión.
+4. Vuelve a escanear una línea HV, por ejemplo `9N22E0000501`, y la cantidad del paquete. Luego `6060B0000101`: la cantidad ya está llena, pulsa OK.
+5. Deja otra línea marcada para re-escanear sin tocarla. **Marcar bien** no deja. **Poner en pausa** → **Falta una parte**.
+6. Si quieres, pulsa **Imprimir etiqueta del kit**. Sale el número del MO.
+7. Salir. Entra otra vez como `supervisor@demo`.
+8. Abre la orden. **Soltar la pausa**.
+9. **Entregar a producción**.
 
 ## 4:00 — SAP y el tablero
 
@@ -68,6 +72,7 @@ Si no hay cámara, escribe el código en el cuadro de escaneo y pulsa Enter. Un 
    - diferencias de hoy (el escaneo incorrecto y la pausa siguen contando, aunque la pausa ya se soltó)
    - tiempo del kit, desde que se creó hasta que se entregó
    - el faltante
+   - partes y ubicaciones con más errores en los últimos 7 días (el escaneo bloqueado sale ahí)
 
 ## Cierre para IT (medio minuto)
 

@@ -50,14 +50,16 @@ Está en español, para gerencia e IT: `docs/guion-demo-es.md`.
 1. **Entrada** — correo y contraseña. EN / ES.
 2. **Inicio** — botones grandes. Solo lo que ese rol puede hacer.
 3. **Cargar orden** — supervisor. Pega o sube un CSV, o carga el ejemplo.
-4. **Surtir / armar** — operador. Orden de caminata por ubicación. Escanea PN y luego la cantidad.
-5. **Checkpoint 1 y 2** — vuelve a escanear. Falta, sobra o bien. OK, o pausa con motivo.
+4. **Surtir / armar** — operador. Orden de caminata por ubicación. No se escanea pieza por pieza. Cada línea muestra su regla: `REQUIRED_PACKAGE`, `REQUIRED_LINE` o `CONFIRM_ONLY`.
+5. **Checkpoint 1 y 2** — se abre el kit con su número. Solo se vuelven a escanear HV, ubicaciones compartidas y 2 o 3 líneas más. Falta, sobra o bien. OK, o pausa con motivo. Se puede imprimir una etiqueta con el número del MO.
 6. **Devoluciones** — sobrante (vuelve a stock) o dañada (jaula, con aprobación).
 7. **Movimientos** — la hoja de reubicación. El clerk de SAP marca “Actualizado SAP” y descarga el CSV pendiente.
-8. **Tablero** — supervisor. Estados, pausas, diferencias de hoy, tiempo por kit, faltantes.
+8. **Tablero** — supervisor. Estados, pausas, diferencias de hoy, tiempo por kit, faltantes, y las partes y ubicaciones con más errores en 7 días.
 9. **Admin** — personas, roles, lugares.
 
 En cada pantalla, el nombre de quien entró queda como marca de agua suave.
+
+Las tres reglas de escaneo están explicadas en `PROJECT_BRIEF.md`. Los nombres se dejan en inglés: `REQUIRED_PACKAGE`, `REQUIRED_LINE`, `CONFIRM_ONLY`.
 
 ## Formato de la orden (CSV)
 
@@ -101,7 +103,7 @@ El prototipo no crea cuentas ni servicios de pago. Estas tres cosas las haces t�
 ### 1. Crear el Google Sheet
 
 1. Entra a [Google Sheets](https://sheets.google.com) y crea un libro en blanco. Ponle de nombre `Kitting MVP DEMO`.
-2. La primera hoja debe llamarse `users`. Crea las otras pestañas con estos nombres exactos: `mos`, `mo_lines`, `scans`, `movements`, `returns`, `audit_log`, `locations`.
+2. La primera hoja debe llamarse `users`. Crea las otras pestañas con estos nombres exactos: `mos`, `mo_lines`, `scans`, `movements`, `returns`, `audit_log`, `locations`, `scan_rules`.
 3. En cada pestaña: Archivo → Importar → Subir, y elige el CSV de `data/sheet/` con el mismo nombre. Opción: **reemplazar la hoja actual**. Separador: coma.
 4. Selecciona todas las columnas y pon formato **Texto sin formato** (Formato → Número → Texto sin formato). Así un bin como `104` no se convierte en número.
 
@@ -160,13 +162,14 @@ Vuelven las dos órdenes de ejemplo y las personas de esta tabla. Lo que hayas c
 | `data/sample-mo-*.csv` | Órdenes de ejemplo para cargar |
 | `test-labels/` | Etiquetas Code 128 para imprimir |
 | `docs/guion-demo-es.md` | Guion de 5 minutos |
+| `PROJECT_BRIEF.md` | Reglas de escaneo, en palabras simples |
 | `docs/modelo-de-datos.md` | Tablas en palabras simples |
 | `SECURITY.md` | Límites y camino a producción |
 
 ## Roles (también los exige el script)
 
 - **Admin:** personas, roles, lugares y el reinicio. Ve todo.
-- **Supervisor:** carga órdenes, aprueba diferencias y devoluciones dañadas, suelta pausas, tablero y bitácora.
+- **Supervisor:** carga órdenes, aprueba diferencias y devoluciones dañadas, suelta pausas, tablero, bitácora y la regla de escaneo de una parte.
 - **Operador:** resurtido, surtido y armado de **sus** órdenes, devolución de sobrante. No aprueba, no suelta pausas, no exporta y no ve el resto de las órdenes.
 - **Checker y checker MP:** solo su checkpoint. OK, o pausa con motivo.
 - **SAP / consulta:** ve movimientos, descarga lo que falta por actualizar en SAP y marca Actualizado SAP.

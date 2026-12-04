@@ -52,8 +52,17 @@
       '<p class="tiny">' + App.esc(I18n.t('dash.discDetail', res)) + '</p></div>' +
       '<h2>' + App.esc(I18n.t('dash.holds')) + '</h2>' + holds +
       '<h2>' + App.esc(I18n.t('dash.time')) + '</h2><div class="card">' + times + '</div>' +
-      '<h2>' + App.esc(I18n.t('dash.short')) + '</h2>' + shortages;
+      '<h2>' + App.esc(I18n.t('dash.short')) + '</h2>' + shortages +
+      '<h2>' + App.esc(I18n.t('dash.topParts')) + '</h2>' + topList(res.top_parts) +
+      '<h2>' + App.esc(I18n.t('dash.topBins')) + '</h2>' + topList(res.top_bins);
   };
+
+  function topList(rows) {
+    if (!rows || !rows.length) return '<div class="card"><p>' + App.esc(I18n.t('dash.noErrors')) + '</p></div>';
+    return '<div class="card">' + rows.map(function (row) {
+      return '<div class="line"><div class="mono">' + App.esc(row.key) + '</div><div>' + App.esc(String(row.count)) + '</div></div>';
+    }).join('') + '<p class="tiny">' + App.esc(I18n.t('dash.days')) + '</p></div>';
+  }
 
   Pages.audit = async function (r, user) {
     if (user.role !== 'admin' && user.role !== 'supervisor') return App.forbidden();

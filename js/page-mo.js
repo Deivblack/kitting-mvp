@@ -108,9 +108,27 @@
       kv(I18n.t('mo.kitLabel'), I18n.t('mo.kit.' + mo.kit_type)) +
       kv(I18n.t('mo.build'), mo.build_date + ' · ' + mo.build_qty) +
       kv(I18n.t('mo.progressLabel'), I18n.t('mo.progress', res.progress)) +
-      '</div>' + pickLink + overrides + warn + assign +
+      '</div>' + pickLink + overrides + warn + assign + ruleForm(user, res.lines) +
       '<h2>' + App.esc(I18n.t('mo.lines')) + '</h2><div class="card">' + lines + '</div>';
   };
+
+  function ruleForm(user, lines) {
+    if (['admin', 'supervisor'].indexOf(user.role) === -1) return '';
+    var seen = {};
+    var options = (lines || []).filter(function (line) {
+      if (seen[line.component_pn]) return false;
+      seen[line.component_pn] = true;
+      return true;
+    }).map(function (line) {
+      return '<option value="' + App.esc(line.component_pn) + '">' + App.esc(line.component_pn + ' · ' + (line.scan_rule || '')) + '</option>';
+    }).join('');
+    return '<form class="card stack" data-form="scan-rule"><h2>' + App.esc(I18n.t('rule.title')) + '</h2><p class="muted">' +
+      App.esc(I18n.t('rule.help')) + '</p><select name="pn">' + options + '</select>' +
+      '<select name="rule"><option>REQUIRED_PACKAGE</option><option>REQUIRED_LINE</option><option>CONFIRM_ONLY</option></select>' +
+      '<input name="reason" type="text" placeholder="' + App.esc(I18n.t('rule.reason')) + '">' +
+      '<p class="tiny">' + App.esc(I18n.t('rule.forced')) + '</p>' +
+      '<button type="submit">' + App.esc(I18n.t('rule.save')) + '</button></form>';
+  }
 
   function kv(label, value) {
     return '<b>' + App.esc(label) + '</b><span>' + App.esc(value) + '</span>';
@@ -216,6 +234,15 @@
     App.setNotice(res.ok ? I18n.t('cp.fixDone') : App.errText(res));
     App.render();
   };
+  Forms['scan-rule'] = async function (form) {
+    var res = await Api.saveScanRule({ pn: form.pn.value, rule: form.rule.value, reason: form.reason.value });
+    if (guard(res)) return;
+    App.noteLocal(res);
+    App.setNotice(res.ok ? I18n.t('rule.saved') : App.errText(res));
+    if (res.ok) Sound.ok();
+    App.render();
+  };
+
   Forms.assign = async function (form) {
     var res = await Api.assignMo(form.moId.value, form.email.value);
     if (guard(res)) return;

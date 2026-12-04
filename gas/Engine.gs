@@ -3,6 +3,7 @@ var Engine = (function () {
   var ROLES = ['admin', 'supervisor', 'operator', 'checker', 'mpchecker', 'sap'];
   var STATUSES = ['created', 'picking', 'built', 'checked', 'on_hold_cp1', 'mp_verified', 'on_hold_cp2', 'delivered'];
   var LOCKED_PLACES = ['STOCK', 'KIT-BUILD', 'CHECKPOINT-1', 'CHECKPOINT-2', 'DAMAGED-CAGE', 'PRODUCTION-P1'];
+  var SCAN_RULES = ['REQUIRED_PACKAGE', 'REQUIRED_LINE', 'CONFIRM_ONLY'];
 
   function fail(code, message, extra) {
     var err = new Error(message || code);
@@ -204,15 +205,90 @@ var Engine = (function () {
   }
 
   function checkpointSummary(lines, field) {
-    var missing = 0, extra = 0, okLines = 0;
+    return summaryFor(lines, field, null);
+  }
+
+  function summaryFor(lines, field, ids) {
+    var missing = 0, extra = 0, okLines = 0, skip = 0;
     lines.forEach(function (l) {
+      if (ids && !ids[l.id]) { skip++; return; }
       var have = num(l[field]);
       var needQty = num(l.total_qty);
       if (have < needQty) missing++;
       else if (have > needQty) extra++;
       else okLines++;
     });
-    return { missing: missing, extra: extra, ok_lines: okLines };
+    return { missing: missing, extra: extra, ok_lines: okLines, not_in_check: skip };
+  }
+
+  function hashStr(text) {
+    var h = 2166136261;
+    var src = String(text);
+    for (var i = 0; i < src.length; i++) {
+      h ^= src.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function rulesMap(state) {
+    var map = {};
+    (state.scan_rules || []).forEach(function (row) {
+      var pn = normPn(row.PN || row.pn);
+      if (pn) map[pn] = row;
+    });
+    return map;
+  }
+
+  function savedRule(state, pn) {
+    var row = rulesMap(state)[normPn(pn)];
+    if (!row) return '';
+    var rule = s(row.rule);
+    return SCAN_RULES.indexOf(rule) === -1 ? '' : rule;
+  }
+
+  function effectiveRule(line, saved) {
+    if (line && line.flags && line.flags.indexOf('shared_bin') !== -1) return 'REQUIRED_LINE';
+    if (saved) return saved;
+    if (line && (isHv(line.pn_grp) || (line.flags && line.flags.indexOf('hv') !== -1))) return 'REQUIRED_PACKAGE';
+    return 'REQUIRED_LINE';
+  }
+
+  function checkPlan(lines, moId) {
+    var must = [];
+    var rest = [];
+    lines.forEach(function (line) {
+      if (isShortage(line.bin_no) || (line.flags && line.flags.indexOf('shortage') !== -1)) return;
+      if (line.flags && (line.flags.indexOf('hv') !== -1 || line.flags.indexOf('shared_bin') !== -1)) must.push(line);
+      else rest.push(line);
+    });
+    rest.sort(function (a, b) { return hashStr(moId + ':' + a.id) - hashStr(moId + ':' + b.id); });
+    var want = 2 + (hashStr(moId) % 2);
+    var ids = {};
+    must.concat(rest.slice(0, Math.min(want, rest.length))).forEach(function (line) { ids[line.id] = true; });
+    return { ids: ids };
+  }
+
+  function decorateLines(state, mo, lines) {
+    var plan = checkPlan(lines, mo.id);
+    lines.forEach(function (line) {
+      line.saved_rule = savedRule(state, line.component_pn);
+      line.scan_rule = effectiveRule(line, line.saved_rule);
+      line.in_check = !!plan.ids[line.id];
+    });
+    return plan;
+  }
+
+  function noteBits(bin, step, extra) {
+    var text = 'bin:' + normBin(bin) + ';step:' + step;
+    if (extra) text += ';' + extra;
+    return text.slice(0, 300);
+  }
+
+  function errorDetail(user, detail) {
+    detail.user = user.email;
+    detail.time = nowIso();
+    return detail;
   }
 
   function canSeeMo(user, mo) {
@@ -415,6 +491,7 @@ var Engine = (function () {
     need(user, ROLES);
     var mo = mustMo(state, user, moId);
     var view = sortedView(linesFor(state, mo.id), mo.build_qty);
+    var plan = decorateLines(state, mo, view.lines);
     var scans = state.scans.filter(function (sc) { return sc.mo_id === mo.id; });
     return {
       mo: clone(mo),
@@ -422,8 +499,8 @@ var Engine = (function () {
       warnings: view.analysis.warnings,
       shared: view.analysis.shared,
       progress: progressOf(view.lines),
-      cp1: checkpointSummary(view.lines, 'qty_cp1'),
-      cp2: checkpointSummary(view.lines, 'qty_cp2'),
+      cp1: summaryFor(view.lines, 'qty_cp1', plan.ids),
+      cp2: summaryFor(view.lines, 'qty_cp2', plan.ids),
       scans: scans.map(clone),
       overrides: scans.filter(function (sc) { return sc.stage === 'override' && sc.result === 'pending'; }).map(clone)
     };
@@ -565,8 +642,8 @@ var Engine = (function () {
     if (!pn) fail('BAD_INPUT', 'Scan a part number');
     var matches = linesFor(state, mo.id).filter(function (l) { return normPn(l.component_pn) === pn; });
     if (!matches.length) {
-      var bad = addScan(state, user, { mo_id: mo.id, stage: 'pick', pn: pn, lot: lot, qty: 0, result: 'wrong_pn', note: 'Not on this MO' });
-      audit(state, user, 'scan_wrong', 'scans', bad.id, null, { pn: pn, mo_id: mo.id });
+      var bad = addScan(state, user, { mo_id: mo.id, stage: 'pick', pn: pn, lot: lot, qty: 0, result: 'wrong_pn', note: noteBits('', 'pick', 'kind:blocked') });
+      audit(state, user, 'scan_wrong', 'scans', bad.id, null, errorDetail(user, { pn: pn, bin: '', step: 'pick', mo_id: mo.id }));
       return { result: 'wrong_pn', pn: pn };
     }
     var line = null;
@@ -574,18 +651,28 @@ var Engine = (function () {
       if (num(matches[i].qty_picked) < num(matches[i].total_qty)) { line = matches[i]; break; }
     }
     if (!line) line = matches[0];
+    var peek = sortedView(linesFor(state, mo.id), mo.build_qty);
+    var peekLine = null;
+    peek.lines.forEach(function (l) { if (l.id === line.id) peekLine = l; });
+    var rule = effectiveRule(peekLine, savedRule(state, pn));
+    var suggested = Math.max(0, num(line.total_qty) - num(line.qty_picked));
+    var peekOthers = [];
+    if (peekLine && peekLine.flags.indexOf('shared_bin') !== -1) {
+      peek.analysis.shared.forEach(function (group) {
+        if (group.bin === normBin(peekLine.bin_no)) peekOthers = group.pns.filter(function (p) { return p !== pn; });
+      });
+    }
     var hasQty = input.qty != null && String(input.qty) !== '';
     if (!hasQty) {
-      var peek = sortedView(linesFor(state, mo.id), mo.build_qty);
-      var peekLine = null;
-      peek.lines.forEach(function (l) { if (l.id === line.id) peekLine = l; });
-      var peekOthers = [];
-      if (peekLine && peekLine.flags.indexOf('shared_bin') !== -1) {
-        peek.analysis.shared.forEach(function (group) {
-          if (group.bin === normBin(peekLine.bin_no)) peekOthers = group.pns.filter(function (p) { return p !== pn; });
-        });
-      }
-      return { result: 'need_qty', pn: pn, line: peekLine, lookalikes: peekOthers, progress: progressOf(peek.lines) };
+      return {
+        result: rule === 'CONFIRM_ONLY' ? 'confirm_only' : 'need_qty',
+        pn: pn,
+        line: peekLine,
+        lookalikes: peekOthers,
+        progress: progressOf(peek.lines),
+        rule: rule,
+        suggested_qty: suggested
+      };
     }
     var qty = num(input.qty);
     wholeQty(qty, 1, 99999);
@@ -597,8 +684,16 @@ var Engine = (function () {
     }
     mo.updated_at = nowIso();
     var result = num(line.qty_picked) > num(line.total_qty) ? 'extra' : 'ok';
-    addScan(state, user, { mo_id: mo.id, line_id: line.id, stage: 'pick', pn: pn, lot: lot, qty: qty, result: result, note: '' });
+    var bin = peekLine ? peekLine.bin_no : line.bin_no;
+    addScan(state, user, { mo_id: mo.id, line_id: line.id, stage: 'pick', pn: pn, lot: lot, qty: qty, result: result, note: noteBits(bin, 'pick') });
     audit(state, user, 'scan_pick', 'mo_lines', line.id, beforeLine, line);
+    if (rule === 'REQUIRED_LINE' && qty !== suggested) {
+      var corr = addScan(state, user, { mo_id: mo.id, line_id: line.id, stage: 'pick', pn: pn, qty: qty, result: 'qty_correction', note: noteBits(bin, 'pick', 'suggested:' + suggested) });
+      audit(state, user, 'qty_correction', 'scans', corr.id, null, errorDetail(user, { pn: pn, bin: normBin(bin), step: 'pick', suggested: suggested, qty: qty }));
+    }
+    if (result === 'extra') {
+      audit(state, user, 'scan_extra', 'scans', line.id, null, errorDetail(user, { pn: pn, bin: normBin(bin), step: 'pick', qty: qty }));
+    }
     var view = sortedView(linesFor(state, mo.id), mo.build_qty);
     var shown = null;
     view.lines.forEach(function (l) { if (l.id === line.id) shown = l; });
@@ -608,7 +703,77 @@ var Engine = (function () {
         if (group.bin === normBin(shown.bin_no)) others = group.pns.filter(function (p) { return p !== pn; });
       });
     }
-    return { result: result, pn: pn, qty: qty, line: shown, lookalikes: others, progress: progressOf(view.lines), mo_status: mo.status };
+    return { result: result, pn: pn, qty: qty, line: shown, lookalikes: others, progress: progressOf(view.lines), mo_status: mo.status, rule: rule };
+  }
+
+  function confirmLine(state, user, input) {
+    need(user, ['admin', 'supervisor', 'operator']);
+    input = input || {};
+    var mo = mustMo(state, user, input.moId);
+    assertAssignedOperator(user, mo);
+    needStatus(mo, ['created', 'picking', 'on_hold_cp1']);
+    var line = null;
+    linesFor(state, mo.id).forEach(function (l) { if (l.id === input.lineId) line = l; });
+    if (!line) fail('NOT_FOUND', 'Line not found');
+    var view = sortedView(linesFor(state, mo.id), mo.build_qty);
+    var shown = null;
+    view.lines.forEach(function (l) { if (l.id === line.id) shown = l; });
+    var rule = effectiveRule(shown, savedRule(state, line.component_pn));
+    if (rule !== 'CONFIRM_ONLY') fail('BAD_INPUT', 'This part must be scanned');
+    var gap = num(line.total_qty) - num(line.qty_picked);
+    if (gap <= 0) return { result: 'ok', line: shown, rule: rule, progress: progressOf(view.lines) };
+    var before = clone(line);
+    line.qty_picked = String(num(line.total_qty));
+    if (mo.status === 'created') {
+      mo.status = 'picking';
+      mo.picking_started_at = nowIso();
+    }
+    mo.updated_at = nowIso();
+    addScan(state, user, { mo_id: mo.id, line_id: line.id, stage: 'pick', pn: line.component_pn, qty: gap, result: 'ok', note: noteBits(line.bin_no, 'pick', 'confirm') });
+    audit(state, user, 'confirm_line', 'mo_lines', line.id, before, line);
+    return { result: 'ok', qty: gap, line: clone(line), rule: rule, progress: progressOf(linesFor(state, mo.id)), mo_status: mo.status };
+  }
+
+  function findKit(state, user, code) {
+    need(user, ROLES);
+    var key = s(code).toUpperCase().replace(/\s+/g, '');
+    if (!key) fail('BAD_INPUT', 'Type the kit number');
+    var mo = null;
+    state.mos.forEach(function (m) {
+      var keys = [m.id, m.pick_list_no, m.mo_no, m.mo_alt].map(function (v) { return s(v).toUpperCase().replace(/\s+/g, ''); });
+      if (keys.indexOf(key) !== -1) mo = m;
+    });
+    if (!mo || !canSeeMo(user, mo)) fail('NOT_FOUND', 'Kit not found');
+    return { mo: { id: mo.id, pick_list_no: mo.pick_list_no, mo_no: mo.mo_no, status: mo.status } };
+  }
+
+  function listScanRules(state, user) {
+    need(user, ['admin', 'supervisor']);
+    return { scan_rules: (state.scan_rules || []).map(clone) };
+  }
+
+  function saveScanRule(state, user, input) {
+    need(user, ['admin', 'supervisor']);
+    input = input || {};
+    var pn = normPn(input.pn || input.PN);
+    var rule = s(input.rule);
+    if (!pn) fail('BAD_INPUT', 'Part number required');
+    if (SCAN_RULES.indexOf(rule) === -1) fail('BAD_INPUT', 'Unknown scan rule');
+    if (!state.scan_rules) state.scan_rules = [];
+    var row = null;
+    state.scan_rules.forEach(function (r) { if (normPn(r.PN || r.pn) === pn) row = r; });
+    var before = row ? clone(row) : null;
+    if (!row) {
+      row = { PN: pn, rule: rule, reason: '', updated_by: '', updated_at: '' };
+      state.scan_rules.push(row);
+    }
+    row.PN = pn;
+    row.rule = rule;
+    row.reason = s(input.reason).slice(0, 300);
+    row.updated_by = user.email;
+    row.updated_at = nowIso();
+    audit(state, user, 'scan_rule', 'scan_rules', pn, before, { PN: pn, rule: rule, reason: row.reason });
+    return { scan_rule: clone(row) };
   }
 
   function demoFill(state, user, moId) {
@@ -674,6 +839,12 @@ var Engine = (function () {
     return { mo: clone(mo), shortages: shortages };
   }
 
+  function checkpointContext(state, mo, field) {
+    var view = sortedView(linesFor(state, mo.id), mo.build_qty);
+    var plan = decorateLines(state, mo, view.lines);
+    return { view: view, plan: plan, summary: summaryFor(view.lines, field, plan.ids) };
+  }
+
   function scanCheckpoint(state, user, input) {
     input = input || {};
     var stage = input.stage === 'cp2' ? 'cp2' : 'cp1';
@@ -686,28 +857,44 @@ var Engine = (function () {
     var lot = normPn(input.lot);
     if (!pn) fail('BAD_INPUT', 'Scan a part number');
     var field = stage === 'cp1' ? 'qty_cp1' : 'qty_cp2';
+    var ctx = checkpointContext(state, mo, field);
     var matches = linesFor(state, mo.id).filter(function (l) { return normPn(l.component_pn) === pn; });
     var hasQty = input.qty != null && String(input.qty) !== '';
     if (!matches.length) {
-      var badEarly = addScan(state, user, { mo_id: mo.id, stage: stage, pn: pn, lot: lot, qty: 0, result: 'wrong_pn' });
-      audit(state, user, 'scan_wrong', 'scans', badEarly.id, null, { pn: pn, stage: stage });
-      return { result: 'wrong_pn', pn: pn, summary: checkpointSummary(linesFor(state, mo.id), field) };
+      var badEarly = addScan(state, user, { mo_id: mo.id, stage: stage, pn: pn, lot: lot, qty: 0, result: 'wrong_pn', note: noteBits('', stage, 'kind:blocked') });
+      audit(state, user, 'scan_wrong', 'scans', badEarly.id, null, errorDetail(user, { pn: pn, bin: '', step: stage, mo_id: mo.id }));
+      return { result: 'wrong_pn', pn: pn, summary: ctx.summary };
     }
-    if (!hasQty) return { result: 'need_qty', pn: pn, summary: checkpointSummary(linesFor(state, mo.id), field) };
-    var qty = num(input.qty);
-    wholeQty(qty, 1, 99999);
     var line = null;
     for (var i = 0; i < matches.length; i++) {
       if (num(matches[i][field]) < num(matches[i].total_qty)) { line = matches[i]; break; }
     }
     if (!line) line = matches[0];
+    var shown = null;
+    ctx.view.lines.forEach(function (l) { if (l.id === line.id) shown = l; });
+    var rule = shown ? shown.scan_rule : 'REQUIRED_LINE';
+    var suggested = Math.max(0, num(line.total_qty) - num(line[field]));
+    if (!hasQty) {
+      return { result: 'need_qty', pn: pn, rule: rule, suggested_qty: suggested, in_check: !!(shown && shown.in_check), summary: ctx.summary };
+    }
+    var qty = num(input.qty);
+    wholeQty(qty, 1, 99999);
     var before = clone(line);
     line[field] = String(num(line[field]) + qty);
     mo.updated_at = nowIso();
     var result = num(line[field]) > num(line.total_qty) ? 'extra' : 'ok';
-    addScan(state, user, { mo_id: mo.id, line_id: line.id, stage: stage, pn: pn, lot: lot, qty: qty, result: result });
+    var bin = shown ? shown.bin_no : line.bin_no;
+    addScan(state, user, { mo_id: mo.id, line_id: line.id, stage: stage, pn: pn, lot: lot, qty: qty, result: result, note: noteBits(bin, stage) });
     audit(state, user, 'scan_' + stage, 'mo_lines', line.id, before, line);
-    return { result: result, pn: pn, qty: qty, summary: checkpointSummary(linesFor(state, mo.id), field) };
+    if (rule !== 'REQUIRED_PACKAGE' && qty !== suggested) {
+      var corr = addScan(state, user, { mo_id: mo.id, line_id: line.id, stage: stage, pn: pn, qty: qty, result: 'qty_correction', note: noteBits(bin, stage, 'suggested:' + suggested) });
+      audit(state, user, 'qty_correction', 'scans', corr.id, null, errorDetail(user, { pn: pn, bin: normBin(bin), step: stage, suggested: suggested, qty: qty }));
+    }
+    if (result === 'extra') {
+      audit(state, user, 'scan_extra', 'scans', line.id, null, errorDetail(user, { pn: pn, bin: normBin(bin), step: stage, qty: qty }));
+    }
+    var again = checkpointContext(state, mo, field);
+    return { result: result, pn: pn, qty: qty, rule: rule, summary: again.summary };
   }
 
   function setCheckpoint(state, user, input) {
@@ -719,7 +906,8 @@ var Engine = (function () {
     if (stage === 'cp1') needStatus(mo, ['built', 'on_hold_cp1']);
     else needStatus(mo, ['checked', 'on_hold_cp2']);
     var field = stage === 'cp1' ? 'qty_cp1' : 'qty_cp2';
-    var summary = checkpointSummary(linesFor(state, mo.id), field);
+    var ctx = checkpointContext(state, mo, field);
+    var summary = ctx.summary;
     var before = clone(mo);
     if (input.decision === 'ok') {
       if (summary.missing || summary.extra) fail('HAS_DISCREPANCY', 'Fix the differences or put the kit on hold', summary);
@@ -739,7 +927,21 @@ var Engine = (function () {
     mo.hold_checkpoint = stage;
     mo.hold_reason = code + (note ? '|' + note : '');
     mo.updated_at = nowIso();
-    audit(state, user, 'hold', 'mos', mo.id, before, mo);
+    var diffs = [];
+    ctx.view.lines.forEach(function (line) {
+      if (!line.in_check) return;
+      var have = num(line[field]);
+      var needQty = num(line.total_qty);
+      if (have === needQty) return;
+      var kind = have < needQty ? 'missing' : 'extra';
+      var row = addScan(state, user, {
+        mo_id: mo.id, line_id: line.id, stage: stage, pn: line.component_pn, qty: have,
+        result: 'discrepancy', note: noteBits(line.bin_no, stage, 'kind:' + kind)
+      });
+      diffs.push({ pn: line.component_pn, bin: normBin(line.bin_no), step: stage, kind: kind });
+      audit(state, user, 'checkpoint_discrepancy', 'scans', row.id, null, errorDetail(user, diffs[diffs.length - 1]));
+    });
+    audit(state, user, 'hold', 'mos', mo.id, before, { status: mo.status, reason: mo.hold_reason, discrepancies: diffs });
     return { mo: clone(mo), summary: summary };
   }
 
@@ -1057,6 +1259,24 @@ var Engine = (function () {
       state.mos.forEach(function (m) { if (m.id === line.mo_id) mo = m; });
       shortages.push({ mo_id: line.mo_id, pick_list_no: mo ? mo.pick_list_no : '', pn: line.component_pn, description: line.description, total_qty: line.total_qty, status: mo ? mo.status : '' });
     });
+    var cutoff = Date.now() - 7 * 86400000;
+    var byPn = {};
+    var byBin = {};
+    (state.scans || []).forEach(function (sc) {
+      if (['wrong_pn', 'qty_correction', 'extra', 'discrepancy'].indexOf(sc.result) === -1) return;
+      var t = new Date(sc.created_at).getTime();
+      if (isNaN(t) || t < cutoff) return;
+      var pn = normPn(sc.pn) || '—';
+      byPn[pn] = (byPn[pn] || 0) + 1;
+      var binMatch = String(sc.note || '').match(/bin:([^;]*)/);
+      var bin = binMatch ? normBin(binMatch[1]) : '';
+      if (bin) byBin[bin] = (byBin[bin] || 0) + 1;
+    });
+    function topOf(map) {
+      return Object.keys(map).map(function (key) { return { key: key, count: map[key] }; })
+        .sort(function (a, b) { return b.count - a.count || (a.key < b.key ? -1 : 1); })
+        .slice(0, 5);
+    }
     return {
       by_status: byStatus,
       holds: holds,
@@ -1066,7 +1286,9 @@ var Engine = (function () {
       wrong_today: wrongToday,
       extra_today: extraToday,
       holds_today: holdsToday,
-      returns_today: returnsToday
+      returns_today: returnsToday,
+      top_parts: topOf(byPn),
+      top_bins: topOf(byBin)
     };
   }
 
@@ -1084,7 +1306,7 @@ var Engine = (function () {
     need(user, ['admin']);
     if (confirmWord !== 'RESET') fail('BAD_INPUT', 'Type RESET to confirm');
     if (!seed || !seed.users || !seed.mos || !seed.mo_lines || !seed.locations) fail('BAD_INPUT', 'Sample data is missing');
-    ['users', 'mos', 'mo_lines', 'scans', 'movements', 'returns', 'audit_log', 'locations'].forEach(function (k) {
+    ['users', 'mos', 'mo_lines', 'scans', 'movements', 'returns', 'audit_log', 'locations', 'scan_rules'].forEach(function (k) {
       state[k] = clone(seed[k] || []);
     });
     audit(state, user, 'reset_demo', 'state', '', null, { reset: true });
@@ -1224,6 +1446,10 @@ var Engine = (function () {
     createFromSeed: createFromSeed,
     assignMo: assignMo,
     scanPick: scanPick,
+    confirmLine: confirmLine,
+    findKit: findKit,
+    listScanRules: listScanRules,
+    saveScanRule: saveScanRule,
     demoFill: demoFill,
     completeBuild: completeBuild,
     scanCheckpoint: scanCheckpoint,

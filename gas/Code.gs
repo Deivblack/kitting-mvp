@@ -7,7 +7,8 @@ var HEADERS = {
   movements: ['id', 'person_name', 'move_date', 'material', 'description', 'num_boxes', 'qty', 'location_from', 'location_to', 'checked_physically', 'updated_sap', 'comments', 'checked_by', 'checked_date', 'mo_id', 'created_by', 'created_at'],
   returns: ['id', 'mo_id', 'type', 'pn', 'part_description', 'qty', 'reason', 'details', 'status', 'location_to', 'requested_by', 'approved_by', 'decided_at', 'decision_note', 'created_at'],
   audit_log: ['id', 'user_email', 'action', 'entity', 'entity_id', 'before_json', 'after_json', 'created_at'],
-  locations: ['id', 'code', 'name', 'kind', 'active']
+  locations: ['id', 'code', 'name', 'kind', 'active'],
+  scan_rules: ['PN', 'rule', 'reason', 'updated_by', 'updated_at']
 };
 
 function jsonOut_(obj) {
@@ -65,6 +66,10 @@ function dispatch_(action, state, user, body) {
   if (action === 'createFromSeed') return Engine.createFromSeed(state, user, body.which, body.templates || {});
   if (action === 'assignMo') return Engine.assignMo(state, user, body.moId, body.email);
   if (action === 'scanPick') return Engine.scanPick(state, user, body);
+  if (action === 'confirmLine') return Engine.confirmLine(state, user, body);
+  if (action === 'findKit') return Engine.findKit(state, user, body.code);
+  if (action === 'listScanRules') return Engine.listScanRules(state, user);
+  if (action === 'saveScanRule') return Engine.saveScanRule(state, user, body);
   if (action === 'demoFill') return Engine.demoFill(state, user, body.moId);
   if (action === 'completeBuild') return Engine.completeBuild(state, user, body.moId, !!body.ackShortage);
   if (action === 'scanCheckpoint') return Engine.scanCheckpoint(state, user, body);
@@ -171,7 +176,8 @@ function readState_() {
     movements: readTable_('movements'),
     returns: readTable_('returns'),
     audit_log: readTable_('audit_log'),
-    locations: readTable_('locations')
+    locations: readTable_('locations'),
+    scan_rules: readTable_('scan_rules')
   };
 }
 

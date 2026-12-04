@@ -1,0 +1,25 @@
+PN,rule,reason,updated_by,updated_at
+1P33F0000601,CONFIRM_ONLY,Cheap screws. Tap Picked. Do not scan every piece.,supervisor@demo,2026-12-03T14:00:00.000Z
+1P33F0000602,CONFIRM_ONLY,Cheap screws. Tap Picked. Do not scan every piece.,supervisor@demo,2026-12-03T14:00:00.000Z
+1P33F0000603,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+1P33F0000604,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+4S66J0000902,REQUIRED_PACKAGE,HV part. Scan the part and the quantity on each package.,supervisor@demo,2026-12-03T14:00:00.000Z
+4S66J0001001,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+4S66J0001002,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+5T77K0001002,CONFIRM_ONLY,Cheap screws. Tap Picked. Do not scan every piece.,supervisor@demo,2026-12-03T14:00:00.000Z
+6060B0000101,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+6060B0000102,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+6060B0000103,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+6U88L0001102,CONFIRM_ONLY,Cheap screws. Tap Picked. Do not scan every piece.,supervisor@demo,2026-12-03T14:00:00.000Z
+6Y70B0000201,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+6Y70B0000202,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+8M11D0000501,REQUIRED_PACKAGE,HV part. Scan the part and the quantity on each package.,supervisor@demo,2026-12-03T14:00:00.000Z
+8M11D0000502,REQUIRED_PACKAGE,HV part. Scan the part and the quantity on each package.,supervisor@demo,2026-12-03T14:00:00.000Z
+8M11D0000503,REQUIRED_PACKAGE,HV part. Scan the part and the quantity on each package.,supervisor@demo,2026-12-03T14:00:00.000Z
+8W10N0001302,CONFIRM_ONLY,Cheap screws. Tap Picked. Do not scan every piece.,supervisor@demo,2026-12-03T14:00:00.000Z
+8W10N0001303,REQUIRED_PACKAGE,HV part. Scan the part and the quantity on each package.,supervisor@demo,2026-12-03T14:00:00.000Z
+9N22E0000501,REQUIRED_PACKAGE,HV part. Scan the part and the quantity on each package.,supervisor@demo,2026-12-03T14:00:00.000Z
+9N22E0000502,REQUIRED_PACKAGE,HV part. Scan the part and the quantity on each package.,supervisor@demo,2026-12-03T14:00:00.000Z
+9N22E0000601,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+9N22E0000602,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z
+9X21P0001404,REQUIRED_LINE,Shared bin. Scan the part once. These parts look alike.,supervisor@demo,2026-12-03T14:00:00.000Z

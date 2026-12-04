@@ -34,6 +34,10 @@ var Api = (function () {
       }
       var parsed = JSON.parse(raw);
       if (!parsed.users || !parsed.mos || !parsed.mo_lines) throw new Error('bad store');
+      if (!parsed.scan_rules) {
+        parsed.scan_rules = Engine.clone((typeof SEED !== 'undefined' && SEED.scan_rules) || []);
+        localStorage.setItem(KEY, JSON.stringify(parsed));
+      }
       return parsed;
     } catch (e) {
       var again = Engine.clone(SEED);
@@ -314,6 +318,15 @@ var Api = (function () {
     },
     scanPick: function (input) {
       return run('scanPick', input, function (state, user) { return Engine.scanPick(state, user, input); });
+    },
+    confirmLine: function (input) {
+      return run('confirmLine', input, function (state, user) { return Engine.confirmLine(state, user, input); });
+    },
+    findKit: function (code) {
+      return run('findKit', { code: code }, function (state, user) { return Engine.findKit(state, user, code); });
+    },
+    saveScanRule: function (input) {
+      return run('saveScanRule', input, function (state, user) { return Engine.saveScanRule(state, user, input); });
     },
     demoFill: function (moId) {
       return run('demoFill', { moId: moId }, function (state, user) { return Engine.demoFill(state, user, moId); });

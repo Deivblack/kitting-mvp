@@ -193,5 +193,51 @@ function user(state, role) { return state.users.find((u) => u.role === role); }
   check('audit hides hash', !JSON.stringify(state.audit_log).includes(admin.password_hash));
 }
 
+{
+  const state = fresh();
+  const sup = user(state, 'supervisor');
+  const op = user(state, 'operator');
+  const rack = state.mos.find((m) => m.kit_type === 'Rack');
+  const view = Engine.getMo(state, sup, rack.id);
+  const alike = view.lines.find((l) => l.component_pn === '6060B0000101');
+  const hv = view.lines.find((l) => l.component_pn === '9N22E0000501');
+  const screw = view.lines.find((l) => l.component_pn === '8W10N0001302');
+  check('lookalike is one scan', alike && alike.scan_rule === 'REQUIRED_LINE' && alike.flags.includes('shared_bin'));
+  check('hv is package scan', hv && hv.scan_rule === 'REQUIRED_PACKAGE' && hv.in_check);
+  check('screws are tap only', screw && screw.scan_rule === 'CONFIRM_ONLY' && !screw.in_check);
+  const forced = Engine.saveScanRule(state, sup, { pn: '6060B0000101', rule: 'CONFIRM_ONLY', reason: 'try to skip' });
+  check('rule saved', forced.scan_rule.rule === 'CONFIRM_ONLY');
+  const again = Engine.getMo(state, sup, rack.id).lines.find((l) => l.component_pn === '6060B0000101');
+  check('shared bin stays REQUIRED_LINE', again.scan_rule === 'REQUIRED_LINE');
+  let opRule = false;
+  try { Engine.saveScanRule(state, op, { pn: '8W10N0001302', rule: 'REQUIRED_PACKAGE', reason: 'no' }); }
+  catch (e) { opRule = e.code === 'FORBIDDEN'; }
+  check('operator cannot edit rule', opRule);
+  const tapped = Engine.confirmLine(state, op, { moId: rack.id, lineId: screw.id });
+  check('one tap fills screws', tapped.result === 'ok' && state.mo_lines.find((l) => l.id === screw.id).qty_picked === screw.total_qty);
+  const blocked = Engine.scanPick(state, op, { moId: rack.id, pn: '6060B0000199' });
+  check('blocked scan keeps step', blocked.result === 'wrong_pn' && state.scans.some((s) => s.result === 'wrong_pn' && String(s.note).includes('step:pick')));
+  const checkLines = view.lines.filter((l) => l.in_check);
+  check('checkpoint is a sample', checkLines.length > 0 && checkLines.length < view.lines.length);
+  check('sample includes hv and shared', checkLines.some((l) => l.flags.includes('hv')) && checkLines.some((l) => l.flags.includes('shared_bin')));
+  Engine.demoFill(state, op, rack.id);
+  Engine.completeBuild(state, op, rack.id, true);
+  const checker = user(state, 'checker');
+  const opened = Engine.findKit(state, checker, 'PULK6DEMO0001');
+  check('kit id opens the mo', opened.mo.id === rack.id);
+  let stillBlocked = false;
+  try { Engine.setCheckpoint(state, checker, { moId: rack.id, stage: 'cp1', decision: 'ok' }); }
+  catch (e) { stillBlocked = e.code === 'HAS_DISCREPANCY'; }
+  check('sample must be rescanned', stillBlocked);
+  const sample = Engine.getMo(state, checker, rack.id).lines.filter((l) => l.in_check);
+  sample.forEach((line) => {
+    Engine.scanCheckpoint(state, checker, { moId: rack.id, stage: 'cp1', pn: line.component_pn, qty: Number(line.total_qty) });
+  });
+  const passed = Engine.setCheckpoint(state, checker, { moId: rack.id, stage: 'cp1', decision: 'ok' });
+  check('kit passes without scanning every line', passed.mo.status === 'checked');
+  const dash = Engine.dashboard(state, sup);
+  check('top error parts', dash.top_parts.some((row) => row.key === '6060B0000199' && row.count >= 1));
+}
+
 console.log(failed ? failed + ' failed' : 'ALL OK');
 process.exit(failed ? 1 : 0);
