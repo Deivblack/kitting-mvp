@@ -7,6 +7,7 @@ var Scanner = (function () {
   var session = 0;
   var delivering = false;
   var applyToken = 0;
+  var closedAt = 0;
 
   function classify(raw) {
     var text = Engine.normPn(raw);
@@ -61,6 +62,7 @@ var Scanner = (function () {
       ev.preventDefault();
       ev.stopPropagation();
     }
+    closedAt = Date.now();
     closeOverlay(false);
     function swallow(e) {
       e.preventDefault();
@@ -110,6 +112,47 @@ var Scanner = (function () {
     return el;
   }
 
+  function silenceCamera() {
+    var cam = document.getElementById('scan-cam');
+    if (!cam) return;
+    var videos = cam.querySelectorAll('video');
+    for (var i = 0; i < videos.length; i++) {
+      var video = videos[i];
+      try { video.pause(); } catch (e) {}
+      try {
+        var stream = video.srcObject;
+        if (stream && stream.getTracks) {
+          stream.getTracks().forEach(function (track) { try { track.stop(); } catch (err) {} });
+        }
+        video.srcObject = null;
+      } catch (e) {}
+      try { video.remove(); } catch (e) {}
+    }
+  }
+
+  /* Hide the popup immediately. Do not wait for the camera library; its stop() can hang and leave the box up. */
+  function concealOverlay() {
+    session += 1;
+    var el = overlayEl();
+    if (el) {
+      el.hidden = true;
+      el.style.display = 'none';
+    }
+    document.body.classList.remove('scan-open');
+    silenceCamera();
+    var current = reader;
+    reader = null;
+    if (!current) return;
+    try { current.stop(); } catch (e) {}
+    try { current.clear(); } catch (e) {}
+  }
+
+  function revealOverlay(el) {
+    el.hidden = false;
+    el.style.display = '';
+    document.body.classList.add('scan-open');
+  }
+
   function emit(raw) {
     var text = String(raw || '').trim();
     if (!text || delivering) return;
@@ -117,20 +160,19 @@ var Scanner = (function () {
     if (text === last && now - lastAt < 1200) return;
     last = text;
     lastAt = now;
-    if (overlayOpen()) {
-      delivering = true;
-      session += 1;
-      applyToken += 1;
-      var el = overlayEl();
-      if (el) el.hidden = true;
-      document.body.classList.remove('scan-open');
-      var typed = document.getElementById('scan-type');
-      if (typed) typed.value = '';
-      /* Hide first. Do not wait for the camera to stop — that hang was dropping the code. */
-      stopReader();
+    delivering = true;
+    var wasOpen = overlayOpen();
+    try {
+      if (wasOpen) {
+        applyToken += 1;
+        closedAt = Date.now();
+        concealOverlay();
+      }
+      if (onCode) onCode(text);
+      if (wasOpen) concealOverlay();
+    } finally {
       delivering = false;
     }
-    if (onCode) onCode(text);
   }
 
   function attach(handler) {
@@ -196,26 +238,23 @@ var Scanner = (function () {
   }
 
   function closeOverlay(keepApply) {
-    session += 1;
     if (!keepApply) applyToken += 1;
+    concealOverlay();
     var el = overlayEl();
-    if (el) el.hidden = true;
-    document.body.classList.remove('scan-open');
     var msg = el ? el.querySelector('[data-scan="msg"]') : null;
     if (msg) msg.textContent = '';
     var input = el ? el.querySelector('#scan-type') : null;
     if (input) input.value = '';
-    return stopReader();
   }
 
   async function startCamera() {
+    if (Date.now() - closedAt < 600) return;
     installAction();
     var el = ensureOverlay();
     paintOverlay();
     var mine = session + 1;
     session = mine;
-    el.hidden = false;
-    document.body.classList.add('scan-open');
+    revealOverlay(el);
     var input = document.getElementById('scan-type');
     if (input) input.value = '';
     var msg = el.querySelector('[data-scan="msg"]');
