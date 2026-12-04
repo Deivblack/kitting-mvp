@@ -265,13 +265,10 @@ textarea { min-height: 7rem; }
 .mono { font-family: "Courier New", ui-monospace, monospace; font-weight: 700; }
 
 .scanbar {
-  position: sticky;
-  bottom: 0;
   background: #fffdf8;
   border-top: 3px solid var(--navy);
   padding: 0.75rem;
-  margin: 0.8rem -0.9rem -2rem;
-  z-index: 4;
+  margin: 0.8rem 0;
 }
 
 .scanbar input {
