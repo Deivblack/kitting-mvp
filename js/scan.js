@@ -44,12 +44,12 @@ var Scanner = (function () {
     el.className = 'scan-overlay';
     el.hidden = true;
     el.innerHTML =
+      '<button type="button" class="warn scan-close" data-scan="close"></button>' +
       '<form class="scan-type" action="#">' +
       '<label for="scan-type" data-scan="label"></label>' +
       '<p class="tiny" data-scan="hint"></p>' +
       '<input id="scan-type" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">' +
       '<button type="submit" class="primary" data-scan="use"></button>' +
-      '<button type="button" data-scan="close"></button>' +
       '</form>' +
       '<div id="scan-cam"></div>' +
       '<p class="tiny scan-cammsg" data-scan="msg"></p>';
@@ -136,7 +136,7 @@ var Scanner = (function () {
     session = mine;
     el.hidden = false;
     var input = document.getElementById('scan-type');
-    if (input) { input.value = ''; input.focus(); }
+    if (input) { input.value = ''; try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); } }
     var msg = el.querySelector('[data-scan="msg"]');
     if (msg) msg.textContent = '';
     await stopReader();
@@ -167,7 +167,7 @@ var Scanner = (function () {
       if (mine !== session) return;
       if (msg) msg.textContent = I18n.t('scan.camDenied');
       reader = null;
-      if (input) input.focus();
+      if (input) { try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); } }
     }
   }
 

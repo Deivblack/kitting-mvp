@@ -375,11 +375,22 @@ hr { border: 0; border-top: 2px solid #d9d1c3; margin: 1rem 0; }
   padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
   background: #10283f;
   color: #fffdf8;
+  overflow: hidden;
 }
 
 .scan-overlay[hidden] { display: none; }
 
+.scan-overlay .scan-close {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 auto;
+  text-align: center;
+}
+
 .scan-overlay .scan-type {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
   background: #fffdf8;
   color: var(--ink);
   border-radius: 14px;
@@ -398,18 +409,22 @@ hr { border: 0; border-top: 2px solid #d9d1c3; margin: 1rem 0; }
 
 #scan-cam {
   position: relative;
+  z-index: 1;
   flex: 1 1 auto;
-  min-height: 8rem;
+  min-height: 0;
   overflow: hidden;
   border-radius: 12px;
   background: #111;
 }
 
 #scan-cam video,
-#scan-cam canvas {
+#scan-cam canvas,
+#scan-cam #qr-shaded-region {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
   object-fit: cover;
 }
