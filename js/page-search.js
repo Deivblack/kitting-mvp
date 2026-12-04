@@ -41,18 +41,39 @@
       '<p>' + App.esc(I18n.t('search.hint')) + '</p>' +
       '<form class="card stack" data-form="part-search">' +
       '<label for="part-q">' + App.esc(I18n.t('search.placeholder')) + '</label>' +
-      '<input id="part-q" name="q" type="text" autocomplete="off" autocapitalize="characters" value="' + App.esc(view.q) + '">' +
+      '<input id="part-q" name="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" value="' + App.esc(view.q) + '">' +
       '<button class="primary" type="submit">' + App.esc(I18n.t('search.go')) + '</button></form>' +
+      Scanner.launchHtml() +
       '<div class="stack">' + cards + '</div>';
   };
 
-  Forms['part-search'] = async function (form) {
-    view.q = form.q.value.trim();
+  var prevAfter = Pages.afterRender;
+  Pages.afterRender = function (r) {
+    if (prevAfter) prevAfter(r);
+    if (r.name === 'search') Scanner.attach(onScan);
+  };
+
+  function onScan(raw) {
+    var text = String(raw || '').trim();
+    if (!text) return;
+    view.q = text;
+    runSearch();
+  }
+
+  async function runSearch() {
     view.error = '';
     var res = await Api.searchScans(view.q);
     if (res.error === 'SESSION') { Api.logout(); location.hash = '#/login'; return; }
-    if (!res.ok) { view.error = App.errText(res); view.rows = []; }
-    else view.rows = res.scans || [];
+    if (!res.ok) { view.error = App.errText(res); view.rows = []; Sound.warn(); }
+    else {
+      view.rows = res.scans || [];
+      if (view.rows.length) Sound.ok(); else Sound.warn();
+    }
     App.render();
+  }
+
+  Forms['part-search'] = function (form) {
+    view.q = form.q.value.trim();
+    runSearch();
   };
 })();
