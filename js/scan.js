@@ -79,6 +79,7 @@ var Scanner = (function () {
     el.className = 'scan-overlay';
     el.hidden = true;
     el.innerHTML =
+      '<div class="scan-popup">' +
       '<div class="scan-sheet">' +
       '<button type="button" class="warn scan-close" data-scan="close"></button>' +
       '<form class="scan-type" action="#">' +
@@ -88,7 +89,7 @@ var Scanner = (function () {
       '<button type="submit" class="primary" data-scan="use"></button>' +
       '</form>' +
       '<p class="tiny scan-cammsg" data-scan="msg"></p></div>' +
-      '<div id="scan-cam"></div>';
+      '<div id="scan-cam"></div></div>';
     document.body.appendChild(el);
     el.querySelector('form').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -101,6 +102,12 @@ var Scanner = (function () {
     var closeBtn = el.querySelector('[data-scan="close"]');
     closeBtn.addEventListener('click', userClose);
     closeBtn.addEventListener('touchend', userClose);
+    function outsideTap(ev) {
+      if (ev.target !== el) return;
+      userClose(ev);
+    }
+    el.addEventListener('click', outsideTap);
+    el.addEventListener('touchend', outsideTap);
     return el;
   }
 
