@@ -131,9 +131,13 @@
   "scan": {
     "label": "Scan box. Tap here, then scan. A keyboard scanner presses Enter for you.",
     "placeholder": "Scan",
+    "typeLabel": "Type the code",
+    "typeHint": "Type the numbers here and press Enter. A keyboard scanner does that for you.",
+    "useCode": "Use this code",
+    "close": "Close and go back",
     "camera": "Use the camera",
-    "noLib": "The camera library did not load. Use the scan box.",
-    "camDenied": "The camera is not available. Use the scan box."
+    "noLib": "The camera library did not load. Type the code instead.",
+    "camDenied": "The camera is not available. Type the code instead."
   },
   "pick": {
     "open": "Pick and build",

@@ -361,10 +361,55 @@ textarea { min-height: 7rem; }
 
 hr { border: 0; border-top: 2px solid #d9d1c3; margin: 1rem 0; }
 
-#cam {
+.scanbar #cam,
+.scanbar #cammsg { display: none; }
+
+.scan-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  background: #10283f;
+  color: #fffdf8;
+}
+
+.scan-overlay[hidden] { display: none; }
+
+.scan-overlay .scan-type {
+  background: #fffdf8;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 0.75rem;
+}
+
+.scan-overlay label { color: var(--ink); }
+
+.scan-overlay input {
   width: 100%;
-  min-height: 12rem;
-  background: #111;
-  border-radius: 12px;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  min-height: var(--touch);
+}
+
+#scan-cam {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 8rem;
   overflow: hidden;
+  border-radius: 12px;
+  background: #111;
+}
+
+#scan-cam video,
+#scan-cam canvas {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
 }

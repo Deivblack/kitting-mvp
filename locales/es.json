@@ -128,9 +128,13 @@
   "scan": {
     "label": "Cuadro de escaneo. Tócalo y escanea. El escáner de teclado manda Enter solo.",
     "placeholder": "Escanear",
+    "typeLabel": "Escribe el código",
+    "typeHint": "Escribe los números aquí y pulsa Enter. El escáner de teclado lo hace solo.",
+    "useCode": "Usar este código",
+    "close": "Cerrar y volver",
     "camera": "Usar la cámara",
-    "noLib": "No cargó la librería de la cámara. Usa el cuadro.",
-    "camDenied": "La cámara no está disponible. Usa el cuadro."
+    "noLib": "No cargó la librería de la cámara. Escribe el código.",
+    "camDenied": "La cámara no está disponible. Escribe el código."
   },
   "pick": {
     "open": "Surtir y armar",
