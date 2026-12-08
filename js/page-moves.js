@@ -71,18 +71,18 @@
       App.esc(last.location_from + ' → ' + last.location_to) + '</strong></p></div>' : '';
     return '<h1>' + App.esc(I18n.t('home.restock')) + '</h1>' + done +
       (App.getNotice() ? '<div class="card"><p>' + App.esc(App.getNotice()) + '</p></div>' : '') +
+      Scanner.launchHtml() +
       '<form id="move-form" class="card stack">' +
       '<label for="move-pn">' + App.esc(I18n.t('ret.pn')) + '</label><input id="move-pn" name="material" type="text" autocomplete="off" autocapitalize="characters">' +
-      '<label>' + App.esc(I18n.t('mov.desc')) + '</label><input name="description" type="text">' +
-      '<label>' + App.esc(I18n.t('ret.qty')) + '</label><input name="qty" type="text" inputmode="numeric">' +
+      '<label>' + App.esc(I18n.t('mov.desc')) + '</label><input id="move-desc" name="description" type="text">' +
+      '<label for="move-qty">' + App.esc(I18n.t('ret.qty')) + '</label><input id="move-qty" name="qty" type="text" inputmode="numeric">' +
       '<label>' + App.esc(I18n.t('mov.boxesLabel')) + '</label><input name="num_boxes" type="text" inputmode="numeric" value="1">' +
       '<label>' + App.esc(I18n.t('mov.from')) + '</label><select name="location_from">' + placeOptions + '</select>' +
       '<label>' + App.esc(I18n.t('mov.to')) + '</label><select name="location_to">' + placeOptions + '</select>' +
       '<label>' + App.esc(I18n.t('ret.order')) + '</label><select name="moId">' + moOptions + '</select>' +
       '<label>' + App.esc(I18n.t('mov.comments')) + '</label><input name="comments" type="text">' +
       '<button type="button" data-act="move-save" data-phys="yes">' + App.esc(I18n.t('mov.saveChecked')) + '</button>' +
-      '<button type="button" class="primary" data-act="move-save" data-phys="no">' + App.esc(I18n.t('mov.save')) + '</button></form>' +
-      Scanner.launchHtml();
+      '<button type="button" class="primary" data-act="move-save" data-phys="no">' + App.esc(I18n.t('mov.save')) + '</button></form>';
   };
 
   var prev = Pages.afterRender;
@@ -91,8 +91,12 @@
     if (r.name === 'moves' && r.parts[1] === 'new') {
       Scanner.attach(function (raw) {
         var kind = Scanner.classify(raw);
-        var input = document.getElementById('move-pn');
-        if (input && kind.type === 'pn') { input.value = kind.value; Sound.ok(); }
+        var input = null;
+        if (kind.type === 'pn') input = document.getElementById('move-pn');
+        else if (kind.type === 'qty') input = document.getElementById('move-qty');
+        if (!input) return;
+        input.value = String(kind.value);
+        Sound.ok();
       });
     }
   };
